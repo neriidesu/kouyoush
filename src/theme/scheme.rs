@@ -13,7 +13,7 @@ pub struct Scheme {
     pub tertiary: Color,
 
     pub text: Color,           // md3 on_surface
-    pub secondary_text: Color, // md3 on_surface_variant
+    pub secondary_text: Color, // md3 outline
 
     pub status_ok: Color,
     pub status_pending: Color,
@@ -42,7 +42,7 @@ pub const KOUYOU: Scheme = Scheme {
     secondary: Color::rgb(0xe7, 0xbd, 0xb7),
     tertiary: Color::rgb(0x3e, 0x2e, 0x04),
     text: Color::rgb(0xf1, 0xde, 0xdc),
-    secondary_text: Color::rgb(0xd8, 0xc2, 0xbe),
+    secondary_text: Color::rgb(0xa0, 0x8c, 0x89),
     status_ok: Color::rgb(0xa7, 0xc0, 0x80),
     status_pending: Color::rgb(0xd3, 0xc6, 0xaa),
     status_err: Color::rgb(0xe6, 0x7e, 0x80),

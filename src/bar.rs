@@ -19,7 +19,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     let third = (monitor.width as f32 - (padding * 2.0)) / 3.0;
 
     let sections = Row::new(children![
-        left::view(&theme, third),
+        left::view(monitor, &theme, third),
         center::view(&theme, third),
         right::view(&theme, third)
     ]);
