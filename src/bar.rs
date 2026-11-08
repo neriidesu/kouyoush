@@ -2,6 +2,7 @@ mod center;
 mod commons;
 mod left;
 mod right;
+mod window;
 mod workspaces;
 
 use amane::{
