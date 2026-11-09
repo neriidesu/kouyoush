@@ -1,5 +1,8 @@
+mod art;
 mod bar;
 mod clock;
+mod media_extended;
+mod paths;
 mod theme;
 
 use amane::App;

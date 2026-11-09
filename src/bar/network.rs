@@ -21,11 +21,7 @@ pub fn view(theme: &Theme) -> Row {
     items.push(Box::new(Text::new(icon).color(color).size(14.0)));
     items.push(Box::new(Text::new(text).color(theme.text).size(14.0)));
 
-    Row::new(items)
-        .height(Parent)
-        .align(Center)
-        .gap(8.0)
-        .justify(SpaceBetween)
+    Row::new(items).height(Parent).align(Center).gap(8.0)
 }
 
 // TODO: Add popup panel to connect to nearby wifis? Or handle through controlpanel

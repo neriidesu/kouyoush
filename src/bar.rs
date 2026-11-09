@@ -2,11 +2,11 @@ mod audio;
 mod center;
 mod commons;
 mod left;
+mod media;
 mod network;
 mod right;
 mod window;
 mod workspaces;
-
 use amane::{
     Full, LayerWindow, Monitor, Padding, Rectangle, Row, Size::Parent, Stack, Vertical::Top, Zone,
     children,
