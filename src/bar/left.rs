@@ -1,4 +1,4 @@
-use amane::{Center, End, Monitor, Row, Size::Parent, Start, Widget};
+use amane::{Center, Monitor, Row, Size::Parent, Start, Widget};
 
 use crate::{
     bar::{commons::separator, workspaces},

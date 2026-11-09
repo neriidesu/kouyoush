@@ -1,14 +1,23 @@
 use amane::{Center, End, Row, Service, Size::Parent, Widget, children};
 
 use crate::{
-    bar::commons::{label, separator},
+    bar::{
+        audio,
+        commons::{label, separator},
+        network,
+    },
     clock::Clock,
     theme::Theme,
 };
 
 pub fn view(theme: &Theme, width: f32) -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
-
+    items.push(Box::new(separator(theme, -1)));
+    items.push(Box::new(separator(theme, 0)));
+    items.push(Box::new(network::view(theme)));
+    items.push(Box::new(separator(theme, 0)));
+    items.push(Box::new(audio::view(theme)));
+    items.push(Box::new(separator(theme, 0)));
     items.push(Box::new(separator(theme, 0)));
     items.push(Box::new(clock(theme)));
     items.push(Box::new(separator(theme, 1)));

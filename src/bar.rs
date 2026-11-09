@@ -1,6 +1,8 @@
+mod audio;
 mod center;
 mod commons;
 mod left;
+mod network;
 mod right;
 mod window;
 mod workspaces;

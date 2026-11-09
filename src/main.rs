@@ -2,7 +2,7 @@ mod bar;
 mod clock;
 mod theme;
 
-use amane::{App, Full, Layer, LayerWindow, Parent, Rectangle, Text, Vertical, Zone};
+use amane::App;
 
 fn main() {
     App::new()

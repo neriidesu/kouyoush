@@ -1,14 +1,11 @@
-use std::{collections::HashMap, str::FromStr, time::Duration, vec};
+use std::{collections::HashMap, time::Duration, vec};
 
 use amane::{
-    Animation, Center, Color, Cursor::Pointer, Fill::Mask, Full, Monitor, Rectangle, Row, Service,
-    Size::Parent, Start, Text, Weight::Bold, Widget, Workspace, Workspaces,
+    Animation, Center, Color, Cursor::Pointer, Full, Monitor, Rectangle, Row, Service,
+    Size::Parent, Start, Text, Widget, Workspace, Workspaces,
 };
 
-use crate::{
-    bar::commons::label,
-    theme::{self, Theme},
-};
+use crate::theme::{self, Theme};
 
 const SLOT: f32 = 14.0;
 const SLOT_GAP: f32 = 2.0;
@@ -30,7 +27,7 @@ pub fn view(monitor: &Monitor, theme: &Theme) -> Row {
 
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
 
-    items.push(Box::new(strip(monitor, &own, theme)));
+    items.push(Box::new(strip(&own, theme)));
 
     Row::new(items)
         .height(Parent)
@@ -39,10 +36,10 @@ pub fn view(monitor: &Monitor, theme: &Theme) -> Row {
         .align(Center)
 }
 
-fn strip(monitor: &Monitor, workspaces: &[&Workspace], theme: &Theme) -> Row {
+fn strip(workspaces: &[&Workspace], theme: &Theme) -> Row {
     let mut slots: Vec<Box<dyn Widget>> = Vec::new();
 
-    for (position, workspace) in workspaces.iter().enumerate() {
+    for (_, workspace) in workspaces.iter().enumerate() {
         slots.push(Box::new(slot(workspace, theme)));
     }
 
