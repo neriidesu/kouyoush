@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use amane::{
-    Animation, Button, Center, Image, Justify::SpaceEvenly, Media, Rectangle, Row, Scroll, Service,
-    Size::Parent, Stack, Text, Widget, children,
+    Animation, Button, Center, Cursor::Pointer, Image, Justify::SpaceEvenly, Media, Rectangle, Row,
+    Scroll, Service, Size::Parent, Stack, Text, Widget, children,
 };
 
 use crate::{art, media_extended::MediaExtended, theme::Theme};
@@ -57,6 +57,7 @@ pub fn view(theme: &Theme) -> Rectangle {
         .on_click(clicked)
         .on_hover(hover)
         .on_scroll(scroll)
+        .cursor(Pointer)
 }
 
 fn cover(url: &str, theme: &Theme) -> Rectangle {
