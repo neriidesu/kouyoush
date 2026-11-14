@@ -3,9 +3,9 @@ use std::{collections::HashMap, time::Duration};
 use amane::{
     Animation, Button, Center, Color, Column, Full, Image,
     Justify::{SpaceAround, SpaceBetween},
-    Media, Pointer, Rectangle, Row, Service,
+    Media, Point, Pointer, Rectangle, Row, Service,
     Size::Parent,
-    Text, Widget,
+    Stack, Text, Widget, children,
 };
 
 use crate::{
@@ -84,18 +84,27 @@ fn progress(theme: &Theme, pos: Duration, length: Duration) -> Row {
 
     let progress = pos.as_secs_f32() / length.as_secs_f32();
 
-    let bar = Rectangle::new()
-        .width(CARD_WIDTH * 0.6)
-        .height(Parent)
-        .fill(theme.surface_variant)
-        .radius(Full)
-        .clip()
-        .child(
-            Rectangle::new()
-                .width(CARD_WIDTH * 0.6 * progress)
-                .height(Parent)
-                .fill(theme.primary),
-        );
+    let secs = length.as_secs();
+
+    let bar = Stack::new(children![
+        Rectangle::new()
+            .width(CARD_WIDTH * 0.6)
+            .height(Parent)
+            .fill(theme.surface_variant)
+            .radius(Full)
+            .clip()
+            .child(
+                Rectangle::new()
+                    .width(CARD_WIDTH * 0.6 * progress)
+                    .height(Parent)
+                    .fill(theme.primary),
+            ),
+        Rectangle::new()
+            .width(CARD_WIDTH * 0.6)
+            .height(Parent)
+            .cursor(Pointer)
+            .on_drag(move |point| seek(point, CARD_WIDTH * 0.6, secs))
+    ]);
 
     items.push(Box::new(
         Text::new(format_time(&pos))
@@ -114,6 +123,17 @@ fn progress(theme: &Theme, pos: Duration, length: Duration) -> Row {
         .height(12.0)
         .justify(SpaceBetween)
         .align(Center)
+}
+
+fn seek(point: Point, width: f32, length: u64) {
+    let media = Media::read();
+
+    let pos = (point.x / width).clamp(0.0, 1.0);
+
+    let pos = (pos * length as f32) as u64;
+    if let Some(player) = media.active() {
+        MediaExtended::set_pos(player, pos);
+    }
 }
 
 fn format_time(duration: &Duration) -> String {

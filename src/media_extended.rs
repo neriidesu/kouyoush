@@ -56,6 +56,12 @@ impl MediaExtended {
         amane::spawn(&cmd);
     }
 
+    pub fn set_pos(player: &MediaPlayer, pos: u64) {
+        let cmd = format!("playerctl position {} -p {}", pos, Self::get_name(player));
+
+        amane::spawn(&cmd);
+    }
+
     pub fn get_album(player: &MediaPlayer) -> String {
         let cmd = format!(
             "playerctl metadata xesam:album -p {}",
