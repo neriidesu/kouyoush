@@ -103,7 +103,7 @@ fn scroll(scroll: Scroll) {
 
         let step = if scroll.y < 0.0 { 0.05 } else { -0.05 };
 
-        let changed = (volume + step);
+        let changed = volume + step;
 
         MediaExtended::set_volume(player, changed);
     };

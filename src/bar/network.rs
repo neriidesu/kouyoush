@@ -1,4 +1,4 @@
-use amane::{Center, Justify::SpaceBetween, Network, Row, Service, Size::Parent, Text, Widget};
+use amane::{Center, Network, Row, Service, Size::Parent, Text, Widget};
 
 use crate::theme::Theme;
 

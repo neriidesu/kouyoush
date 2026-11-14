@@ -3,8 +3,8 @@ mod panel;
 mod region;
 mod state;
 use amane::{
-    Canvas, Color, Horizontal, InputArea, Layer, LayerWindow, Margin, Monitor, Path, Rectangle,
-    Row, Service, Shape, Size::Parent, Stack, Vertical, Widget, Zone, children, shapes,
+    Canvas, Color, Horizontal, InputArea, Layer, LayerWindow, Monitor, Path, Rectangle, Row,
+    Service, Shape, Size::Parent, Stack, Vertical, Widget, Zone, children, shapes,
 };
 
 use crate::{
@@ -56,7 +56,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     for panel in panels {
         if let Some(mon) = panel.monitor {
             if mon.name == monitor.name {
-                areas.push(input_area(panel.input.within(reach), reach));
+                areas.push(input_area(panel.input.within(reach)));
 
                 panel_containers.push(panel.container);
             }
@@ -73,9 +73,9 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         // .keyboard(keyboard)
         // .on_key(key_pressed)
         .input_region(areas)
-        .child(stack_containers(&theme, panel_containers, reach))
+        .child(stack_containers(&theme, panel_containers))
 }
-fn input_area(region: Region, window: Region) -> InputArea {
+fn input_area(region: Region) -> InputArea {
     InputArea {
         x: region.x as i32,
         y: region.y as i32,
@@ -84,7 +84,7 @@ fn input_area(region: Region, window: Region) -> InputArea {
     }
 }
 
-fn stack_containers(theme: &Theme, panel_containers: Vec<PanelContainer>, reach: Region) -> Stack {
+fn stack_containers(theme: &Theme, panel_containers: Vec<PanelContainer>) -> Stack {
     let mut layers: Vec<Box<dyn Widget>> = Vec::new();
 
     for container in panel_containers {
@@ -151,13 +151,6 @@ fn stack_containers(theme: &Theme, panel_containers: Vec<PanelContainer>, reach:
 }
 
 fn empty(screen: Region) -> LayerWindow {
-    let reach = Region {
-        x: 0.0,
-        y: 0.0,
-        width: screen.width,
-        height: screen.height,
-    };
-
     LayerWindow::new()
         .width(screen.width)
         .height(screen.height)

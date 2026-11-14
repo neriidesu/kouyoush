@@ -1,17 +1,17 @@
 use std::time::Duration;
 
 use amane::{
-    Animation, Button, Center, Color, Cursor::Pointer, Easing, Monitor, Rectangle, Row, Service,
+    Animation, Center, Color, Cursor::Pointer, Easing, Monitor, Rectangle, Row, Service,
     Size::Parent, Text, Widget,
 };
 
 use crate::{
     bar::commons::label,
     overlay::Overlay,
-    theme::{self, Theme},
+    theme::{self},
 };
 
-pub fn view(theme: &Theme, monitor: &Monitor) -> Rectangle {
+pub fn view(monitor: &Monitor) -> Rectangle {
     let window_service = WindowService::read();
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
 

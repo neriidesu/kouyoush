@@ -33,8 +33,8 @@ pub fn view(theme: &Theme) -> Rectangle {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
 
     items.push(Box::new(cover(media.art_url(), theme)));
-    items.push(Box::new(State::read().title_text.view(theme)));
-    items.push(Box::new(State::read().info_text.view(theme)));
+    items.push(Box::new(State::read().title_text.view()));
+    items.push(Box::new(State::read().info_text.view()));
     items.push(Box::new(
         Rectangle::new()
             .width(Parent)
@@ -43,7 +43,6 @@ pub fn view(theme: &Theme) -> Rectangle {
     ));
     items.push(Box::new(progress(theme, media.position(), media.length())));
     items.push(Box::new(buttons(
-        theme,
         media.playing(),
         media_extended.shuffle(),
         media_extended.loop_state(),
@@ -150,7 +149,7 @@ fn format_time(duration: &Duration) -> String {
     format!("{}:{:02}", minutes, seconds)
 }
 
-fn buttons(theme: &Theme, is_playing: bool, shuffle: bool, loop_state: LoopState) -> Row {
+fn buttons(is_playing: bool, shuffle: bool, loop_state: LoopState) -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
 
     let shuffle_string = if shuffle {
@@ -171,31 +170,22 @@ fn buttons(theme: &Theme, is_playing: bool, shuffle: bool, loop_state: LoopState
         LoopState::Track => String::from("󰑘"),
     };
 
-    items.push(Box::new(button(theme, 0, shuffle_string, |_| {
+    items.push(Box::new(button(0, shuffle_string, |_| {
         MediaExtended::toggle_shuffle()
     })));
-    items.push(Box::new(button(theme, 1, String::from("󰒮"), |_| {
+    items.push(Box::new(button(1, String::from("󰒮"), |_| {
         Media::previous()
     })));
-    items.push(Box::new(button(theme, 2, play_string, |_| {
-        Media::play_pause()
-    })));
-    items.push(Box::new(button(theme, 3, String::from("󰒭"), |_| {
-        Media::next()
-    })));
-    items.push(Box::new(button(theme, 4, loop_string, |_| {
+    items.push(Box::new(button(2, play_string, |_| Media::play_pause())));
+    items.push(Box::new(button(3, String::from("󰒭"), |_| Media::next())));
+    items.push(Box::new(button(4, loop_string, |_| {
         MediaExtended::next_loop_state()
     })));
 
     Row::new(items).width(Parent).justify(Center)
 }
 
-fn button<T: Fn(Button) + 'static>(
-    theme: &Theme,
-    index: u8,
-    icon: String,
-    on_click: T,
-) -> Rectangle {
+fn button<T: Fn(Button) + 'static>(index: u8, icon: String, on_click: T) -> Rectangle {
     let anim = ButtonAnimation::read();
 
     Rectangle::new()

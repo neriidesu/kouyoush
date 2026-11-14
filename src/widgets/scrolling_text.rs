@@ -2,10 +2,8 @@ use std::time::Instant;
 
 use amane::{
     Align::{Center, Start},
-    Animation, Color, Rectangle, Text, Weight, Widget,
+    Color, Rectangle, Text, Weight, Widget,
 };
-
-use crate::theme::Theme;
 
 pub struct ScrollingText {
     content: String,
@@ -43,7 +41,7 @@ impl ScrollingText {
         }
     }
 
-    pub fn view(&self, theme: &Theme) -> Rectangle {
+    pub fn view(&self) -> Rectangle {
         let text = Text::new(self.content.clone())
             .color(self.color)
             .size(self.size)

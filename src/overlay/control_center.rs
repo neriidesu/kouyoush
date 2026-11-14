@@ -1,8 +1,12 @@
 mod media;
 mod power_menu;
 
-use std::time::SystemTime;
-
+/* TODO
+* Music player switch
+* Add settings button
+* Add wallpaper button
+* Weather section
+*/
 use amane::{
     Center, Column, Justify::SpaceBetween, Padding, Rectangle, Row, Service, Size::Parent, Text,
     children,
@@ -14,8 +18,8 @@ use crate::{
     theme::Theme,
 };
 
-const MAX_WIDTH: f32 = 680.0;
-const HEIGHT: f32 = 700.0;
+const MAX_WIDTH: f32 = 438.0;
+const HEIGHT: f32 = 600.0;
 const RADIUS: f32 = 12.0;
 
 // how far past its own height it slides to let go of the edge
@@ -28,15 +32,10 @@ const PADDING: Padding = Padding {
     left: 18.0,
 };
 
-const INNER_HEIGHT: f32 = HEIGHT - PADDING.top - PADDING.bottom;
-
 const GAP: f32 = 14.0;
 
 const CARD_RADIUS: f32 = 12.0;
 const CARD_PADDING: f32 = 12.0;
-
-const VOLUME_ICON: &str = "󰕾";
-const MICROPHONE_ICON: &str = "󰍬";
 
 pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelView> {
     let progress = overlay.control_center.progress.value();
@@ -81,9 +80,14 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
 
 fn content(overlay: &Overlay, theme: &Theme, width: f32) -> Rectangle {
     let row = Row::new(children![power_menu::view(theme), media::view(theme)]).gap(GAP);
-
+    // TODO: add weather icon
     let splash = Row::new(children![
-        Text::new(get_greeting()).color(theme.text).size(24.0),
+        Column::new(children![
+            Text::new(get_greeting()).color(theme.text).size(24.0),
+            Text::new(&Clock::read().date)
+                .color(theme.secondary_text)
+                .size(10.0),
+        ]),
         Text::new("紅葉")
             .color(theme.surface)
             .size(50.0)

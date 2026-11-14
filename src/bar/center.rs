@@ -6,7 +6,7 @@ pub fn view(theme: &Theme, width: f32, monitor: &amane::Monitor) -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
 
     items.push(Box::new(separator(theme, -1)));
-    items.push(Box::new(window::view(theme, monitor)));
+    items.push(Box::new(window::view(monitor)));
     items.push(Box::new(separator(theme, 1)));
 
     Row::new(items)
