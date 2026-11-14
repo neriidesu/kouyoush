@@ -12,6 +12,12 @@ const LABEL_SIZE: f32 = 12.0;
 const PADDING: f32 = 8.0;
 const GAP: f32 = 8.0;
 
+/* TODO: Song progress around cover art???
+* idea for implementation:
+* stack canvas rect behind cover, clip rect
+* progress = canvas circle sweep?
+*/
+
 pub fn view(theme: &Theme) -> Rectangle {
     let media = Media::read();
 

@@ -4,12 +4,14 @@ use amane::Service;
 
 pub struct Clock {
     pub time: String,
+    pub hour: u8,
 }
 
 impl Service for Clock {
     fn new() -> Self {
         Self {
             time: amane::output("date +'󰅐 %H:%M'"),
+            hour: amane::output("date +%H").parse().unwrap_or(0),
         }
     }
 
@@ -19,10 +21,11 @@ impl Service for Clock {
 
     fn update(&mut self) -> bool {
         let time = amane::output("date +'󰅐 %H:%M'");
-
-        let changed = time != self.time;
+        let hour: u8 = amane::output("date +%H").parse().unwrap_or(0);
+        let changed = time != self.time || hour != self.hour;
 
         self.time = time;
+        self.hour = hour;
 
         changed
     }

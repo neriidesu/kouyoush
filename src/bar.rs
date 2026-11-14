@@ -12,7 +12,7 @@ use amane::{
     children,
 };
 
-use crate::theme;
+use crate::{overlay::Overlay, theme};
 
 pub fn reserved() -> f32 {
     30.0

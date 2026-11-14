@@ -34,13 +34,13 @@ pub fn view(theme: &Theme, monitor: &Monitor) -> Rectangle {
                 .align(Center),
         )
         .cursor(Pointer)
-        .on_hover(hover)
-        .on_click(move |_| Overlay::toggle_control_center(mo.clone()))
+        .on_hover(move |inside| hover(inside, mo.clone()))
 }
 
-fn hover(hover: bool) {
+fn hover(hover: bool, monitor: Monitor) {
     if hover {
-        WindowService::write().color.to(theme::current().primary)
+        WindowService::write().color.to(theme::current().primary);
+        Overlay::toggle_control_center(monitor);
     } else {
         WindowService::write()
             .color

@@ -39,11 +39,16 @@ impl Panel {
     }
 
     pub fn toggle(&mut self, monitor: Monitor) {
-        self.monitor = Some(monitor);
+        let mon = Some(monitor);
+
         if self.shown {
-            self.hide();
+            if self.monitor == mon {
+                self.hide();
+            }
         } else {
             self.show();
         }
+
+        self.monitor = mon;
     }
 }

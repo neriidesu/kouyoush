@@ -22,4 +22,28 @@ impl Overlay {
 
         overlay.control_center.toggle(monitor);
     }
+
+    pub fn hover_control_center(inside: bool) {
+        let mut overlay = Self::write();
+
+        overlay.control_center.hovered = inside;
+
+        if inside {
+            overlay.control_center.was_hovered = true;
+        }
+
+        overlay.dismiss_if_left();
+    }
+
+    fn dismiss_if_left(&mut self) {
+        let panels = vec![&mut self.control_center];
+
+        for panel in panels {
+            let left = panel.was_hovered && !panel.hovered;
+
+            if panel.shown && left {
+                panel.hide();
+            }
+        }
+    }
 }

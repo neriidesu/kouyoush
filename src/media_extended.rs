@@ -2,11 +2,44 @@
 * Extended media service to allow changing volume per player via playerctl
 */
 
-use amane::MediaPlayer;
+use std::time::Duration;
 
-pub struct MediaExtended {}
+use amane::{Media, MediaPlayer, Service};
+
+pub struct MediaExtended {
+    current_album: String,
+}
+
+impl Service for MediaExtended {
+    fn new() -> Self {
+        Self {
+            current_album: String::from(""),
+        }
+    }
+
+    fn interval() -> std::time::Duration {
+        Duration::from_secs(1)
+    }
+
+    fn update(&mut self) -> bool {
+        if let Some(player) = Media::read().active() {
+            let new = Self::get_album(player);
+
+            if self.current_album != new {
+                self.current_album = new;
+                return true;
+            }
+        }
+
+        false
+    }
+}
 
 impl MediaExtended {
+    pub fn current_album(&self) -> &str {
+        &self.current_album
+    }
+
     pub fn get_volume(player: &MediaPlayer) -> f32 {
         let cmd = format!("playerctl volume -p {}", Self::get_name(player));
 
@@ -21,6 +54,15 @@ impl MediaExtended {
         );
 
         amane::spawn(&cmd);
+    }
+
+    pub fn get_album(player: &MediaPlayer) -> String {
+        let cmd = format!(
+            "playerctl metadata xesam:album -p {}",
+            Self::get_name(player)
+        );
+
+        amane::output(&cmd)
     }
 
     fn get_name(player: &MediaPlayer) -> &str {

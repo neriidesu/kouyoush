@@ -5,6 +5,7 @@ mod media_extended;
 mod overlay;
 mod paths;
 mod theme;
+mod widgets;
 
 use amane::App;
 

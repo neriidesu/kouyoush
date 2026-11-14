@@ -75,11 +75,10 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .input_region(areas)
         .child(stack_containers(&theme, panel_containers, reach))
 }
-// an input area is counted from the window's corner, not the screen's
 fn input_area(region: Region, window: Region) -> InputArea {
     InputArea {
-        x: (region.x - window.x) as i32,
-        y: (region.y - window.y) as i32,
+        x: region.x as i32,
+        y: region.y as i32,
         width: region.width as i32,
         height: region.height as i32,
     }
