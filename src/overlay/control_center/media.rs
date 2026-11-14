@@ -10,7 +10,7 @@ use amane::{
 
 use crate::{
     art,
-    media_extended::MediaExtended,
+    media_extended::{LoopState, MediaExtended},
     theme::{self, Theme},
     widgets::scrolling_text::ScrollingText,
 };
@@ -26,6 +26,7 @@ const BUTTON_SIZE: f32 = 50.0;
 
 pub fn view(theme: &Theme) -> Rectangle {
     let media = Media::read();
+    let media_extended = MediaExtended::read();
 
     let card_height = 500.0;
 
@@ -41,7 +42,12 @@ pub fn view(theme: &Theme) -> Rectangle {
             .fill(theme.primary),
     ));
     items.push(Box::new(progress(theme, media.position(), media.length())));
-    items.push(Box::new(buttons(theme, media.playing())));
+    items.push(Box::new(buttons(
+        theme,
+        media.playing(),
+        media_extended.shuffle(),
+        media_extended.loop_state(),
+    )));
 
     let content = Column::new(items)
         .width(Parent)
@@ -144,8 +150,14 @@ fn format_time(duration: &Duration) -> String {
     format!("{}:{:02}", minutes, seconds)
 }
 
-fn buttons(theme: &Theme, is_playing: bool) -> Row {
+fn buttons(theme: &Theme, is_playing: bool, shuffle: bool, loop_state: LoopState) -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
+
+    let shuffle_string = if shuffle {
+        String::from("󰒝")
+    } else {
+        String::from("󰒞")
+    };
 
     let play_string = if is_playing {
         String::from("󰏤")
@@ -153,14 +165,26 @@ fn buttons(theme: &Theme, is_playing: bool) -> Row {
         String::from("󰐊")
     };
 
-    items.push(Box::new(button(theme, 0, String::from("󰒮"), |_| {
+    let loop_string = match loop_state {
+        LoopState::None => String::from("󰑗"),
+        LoopState::Playlist => String::from("󰑖"),
+        LoopState::Track => String::from("󰑘"),
+    };
+
+    items.push(Box::new(button(theme, 0, shuffle_string, |_| {
+        MediaExtended::toggle_shuffle()
+    })));
+    items.push(Box::new(button(theme, 1, String::from("󰒮"), |_| {
         Media::previous()
     })));
-    items.push(Box::new(button(theme, 1, play_string, |_| {
+    items.push(Box::new(button(theme, 2, play_string, |_| {
         Media::play_pause()
     })));
-    items.push(Box::new(button(theme, 2, String::from("󰒭"), |_| {
+    items.push(Box::new(button(theme, 3, String::from("󰒭"), |_| {
         Media::next()
+    })));
+    items.push(Box::new(button(theme, 4, loop_string, |_| {
+        MediaExtended::next_loop_state()
     })));
 
     Row::new(items).width(Parent).justify(Center)
@@ -182,7 +206,8 @@ fn button<T: Fn(Button) + 'static>(
         .child(
             Text::new(icon)
                 .size(BUTTON_SIZE)
-                .color(anim.colors[&index].value()),
+                .color(anim.colors[&index].value())
+                .tight(),
         )
         .cursor(Pointer)
         .on_click(on_click)
@@ -213,7 +238,7 @@ impl Service for ButtonAnimation {
 
         let mut m: HashMap<u8, Animation<Color>> = HashMap::new();
 
-        for u in 0..=3 {
+        for u in 0..=5 {
             m.insert(u, Animation::new(theme.text));
         }
 

@@ -2,18 +2,51 @@
 * Extended media service to allow changing volume per player via playerctl
 */
 
-use std::time::Duration;
+use std::{fmt, time::Duration};
 
 use amane::{Media, MediaPlayer, Service};
 
+#[derive(Copy, Clone, Debug, PartialEq)]
+pub enum LoopState {
+    None,
+    Playlist,
+    Track,
+}
+
+impl fmt::Display for LoopState {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{:?}", self)
+    }
+}
+
 pub struct MediaExtended {
     current_album: String,
+    shuffle: bool,
+    loop_state: LoopState,
 }
 
 impl Service for MediaExtended {
     fn new() -> Self {
+        let o = amane::output("playerctl shuffle");
+
+        let shuffle = if o.to_lowercase() == "on" {
+            true
+        } else {
+            false
+        };
+
+        let o = amane::output("playerctl loop");
+
+        let loop_state = match o.to_lowercase().as_str() {
+            "playlist" => LoopState::Playlist,
+            "track" => LoopState::Track,
+            _ => LoopState::None,
+        };
+
         Self {
             current_album: String::from(""),
+            shuffle,
+            loop_state,
         }
     }
 
@@ -29,6 +62,32 @@ impl Service for MediaExtended {
                 self.current_album = new;
                 return true;
             }
+
+            let o = amane::output(&format!("playerctl shuffle -p {}", Self::get_name(player)));
+
+            let shuffle = if o.to_lowercase() == "on" {
+                true
+            } else {
+                false
+            };
+
+            if self.shuffle != shuffle {
+                self.shuffle = shuffle;
+                return true;
+            }
+
+            let o = amane::output("playerctl loop");
+
+            let loop_state = match o.to_lowercase().as_str() {
+                "playlist" => LoopState::Playlist,
+                "track" => LoopState::Track,
+                _ => LoopState::None,
+            };
+
+            if self.loop_state != loop_state {
+                self.loop_state = loop_state;
+                return true;
+            }
         }
 
         false
@@ -38,6 +97,39 @@ impl Service for MediaExtended {
 impl MediaExtended {
     pub fn current_album(&self) -> &str {
         &self.current_album
+    }
+
+    pub fn shuffle(&self) -> bool {
+        self.shuffle
+    }
+
+    pub fn loop_state(&self) -> LoopState {
+        self.loop_state
+    }
+
+    pub fn toggle_shuffle() {
+        if let Some(player) = Media::read().active() {
+            amane::output(&format!(
+                "playerctl shuffle toggle -p {}",
+                Self::get_name(player)
+            ));
+        }
+    }
+
+    pub fn next_loop_state() {
+        if let Some(player) = Media::read().active() {
+            let state = match MediaExtended::read().loop_state() {
+                LoopState::None => LoopState::Playlist,
+                LoopState::Playlist => LoopState::Track,
+                LoopState::Track => LoopState::None,
+            };
+
+            amane::output(&format!(
+                "playerctl loop {} -p {}",
+                state,
+                Self::get_name(player)
+            ));
+        }
     }
 
     pub fn get_volume(player: &MediaPlayer) -> f32 {
