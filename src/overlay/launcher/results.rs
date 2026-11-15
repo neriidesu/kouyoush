@@ -1,5 +1,3 @@
-use std::process::Command;
-
 use amane::{Apps, Service};
 
 const COMMAND_PREFIX: &str = ">";
@@ -77,7 +75,7 @@ fn commands(search: &str) -> Vec<Entry> {
 
     let mut found = Vec::new();
 
-    for (name, glyph, key, kind) in all {
+    for (name, glyph, _key, kind) in all {
         if !name.to_lowercase().contains(search) {
             continue;
         }
@@ -92,6 +90,10 @@ fn commands(search: &str) -> Vec<Entry> {
 
     found
 }
+
+// fn clipboard(search: &str) -> Vec<Entry> {
+
+// }
 
 pub fn launch_app(index: usize) {
     let apps = Apps::read();

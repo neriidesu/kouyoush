@@ -95,15 +95,8 @@ pub fn view(overlay: &Overlay, theme: &Theme) -> Stack {
     let mut layers: Vec<Box<dyn Widget>> = vec![Box::new(card)];
 
     if several {
+        layers.push(Box::new(arrow(theme, ARROW_WIDTH, -1, ARROW_INSET)));
         layers.push(Box::new(arrow(
-            overlay,
-            theme,
-            ARROW_WIDTH,
-            -1,
-            ARROW_INSET,
-        )));
-        layers.push(Box::new(arrow(
-            overlay,
             theme,
             ARROW_WIDTH,
             1,
@@ -114,28 +107,19 @@ pub fn view(overlay: &Overlay, theme: &Theme) -> Stack {
     Stack::new(layers).width(CARD_WIDTH).height(card_height)
 }
 
-// a tall button at the card's edge that shows the player before or after this one
-fn arrow(overlay: &Overlay, theme: &Theme, height: f32, direction: i32, x: f32) -> Rectangle {
-    let (name, icon) = if direction < 0 {
-        ("media:previous-player", PREVIOUS_PLAYER_ICON)
+fn arrow(theme: &Theme, height: f32, direction: i32, x: f32) -> Rectangle {
+    let icon = if direction < 0 {
+        PREVIOUS_PLAYER_ICON
     } else {
-        ("media:next-player", NEXT_PLAYER_ICON)
+        NEXT_PLAYER_ICON
     };
-
-    let hover_name = String::from(name);
-
-    // let amount = motion::fade(name, fade_target(overlay, name));
-
-    let fill = theme.text;
 
     Rectangle::new()
         .width(ARROW_WIDTH)
         .height(height)
         .radius(12.0)
-        // .fill(fill)
         .translate(x, -8.0)
         .cursor(Pointer)
-        // .on_hover(move |inside| hover(hover_name.clone(), inside))
         .on_click(move |_| player::switch(direction))
         .align_child(Center, Center)
         .child(
@@ -400,4 +384,45 @@ impl Service for State {
 
         changed
     }
+}
+
+pub fn ipc(arguments: &[String]) -> String {
+    let command = arguments.first().map(String::as_str).unwrap_or("");
+
+    // let mut overlay = Overlay::write();
+
+    let response = match command {
+        "playpause" => {
+            MediaExtended::play_pause();
+            String::new()
+        }
+        "volup" => MediaExtended::volup(),
+        "voldown" => MediaExtended::voldown(),
+        "prev" => {
+            MediaExtended::previous();
+            String::new()
+        }
+        "next" => {
+            MediaExtended::next();
+            String::new()
+        }
+        _ => help(),
+    };
+
+    if response.is_empty() {
+        String::from("ok")
+    } else {
+        response
+    }
+}
+fn help() -> String {
+    String::from(
+        "紅葉sh -> media:
+        playpause
+        prev
+        next
+        volup
+        voldown
+    ",
+    )
 }

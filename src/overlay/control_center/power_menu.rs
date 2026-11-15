@@ -5,7 +5,10 @@ use amane::{
     Rectangle, Service, Size::Parent, Text, children,
 };
 
-use crate::theme::{self, Theme};
+use crate::{
+    overlay::Overlay,
+    theme::{self, Theme},
+};
 const POWER_BUTTON_SIZE: f32 = 60.0;
 const POWER_BUTTON_GAP: f32 = 8.0;
 
@@ -89,13 +92,23 @@ fn button_hover(inside: bool, index: u8) {
     }
 }
 
-// TODO: implement actual power actions
-
-fn on_lock(_: Button) {}
-fn on_logout(_: Button) {}
-fn on_sleep(_: Button) {}
-fn on_reboot(_: Button) {}
-fn on_shutdown(_: Button) {}
+fn on_lock(_: Button) {
+    let mut overlay = Overlay::write();
+    overlay.control_center.hide();
+    amane::spawn("hyprlock");
+}
+fn on_logout(_: Button) {
+    amane::spawn("hyprctl dispatch 'hl.dsp.exit()'");
+}
+fn on_sleep(_: Button) {
+    amane::spawn("systemctl sleep");
+}
+fn on_reboot(_: Button) {
+    amane::spawn("systemctl reboot");
+}
+fn on_shutdown(_: Button) {
+    amane::spawn("systemctl poweroff");
+}
 
 struct ButtonAnimation {
     colors: HashMap<u8, Animation<Color>>,

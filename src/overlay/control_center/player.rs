@@ -42,12 +42,3 @@ pub fn switch(direction: i32) {
     overlay.player_switch = Animation::new(direction as f32);
     overlay.player_switch.to(0.0);
 }
-
-// runs a playback command on the player shown when it was clicked, if it is still open
-pub fn control(name: &str, action: fn(&MediaPlayer)) {
-    let media = Media::read();
-
-    if let Some(player) = media.players().iter().find(|player| player.name() == name) {
-        action(player);
-    }
-}

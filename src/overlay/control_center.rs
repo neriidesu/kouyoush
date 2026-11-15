@@ -1,4 +1,4 @@
-mod media;
+pub mod media;
 pub mod player;
 mod power_menu;
 
@@ -9,14 +9,13 @@ mod power_menu;
 * Weather section
 */
 use amane::{
-    Center, Column, Justify::SpaceBetween, Padding, Rectangle, Row, Service, Size::Parent, Text,
-    children,
+    Audio, Center, Column, Justify::SpaceBetween, Padding, Rectangle, Row, Service, Size::Parent,
+    Text, children,
 };
 
 use crate::{
     clock::Clock,
     fonts,
-    media_extended::MediaExtended,
     overlay::{PanelContainer, PanelView, Region, state::Overlay},
     theme::Theme,
 };
@@ -133,23 +132,15 @@ fn get_greeting() -> String {
 pub fn ipc(arguments: &[String]) -> String {
     let command = arguments.first().map(String::as_str).unwrap_or("");
 
+    let second = arguments.get(1).map(String::as_str).unwrap_or("");
     // let mut overlay = Overlay::write();
 
     let response = match command {
-        "playpause" => {
-            MediaExtended::play_pause();
-            String::new()
-        }
-        "volup" => MediaExtended::volup(),
-        "voldown" => MediaExtended::voldown(),
-        "prev" => {
-            MediaExtended::previous();
-            String::new()
-        }
-        "next" => {
-            MediaExtended::next();
-            String::new()
-        }
+        "volume" => match second {
+            "increase" => volume(true),
+            "decrease" => volume(false),
+            _ => String::new(),
+        },
         _ => help(),
     };
 
@@ -162,11 +153,20 @@ pub fn ipc(arguments: &[String]) -> String {
 fn help() -> String {
     String::from(
         "紅葉sh -> control:
-        playpause
-        prev
-        next
-        volup
-        voldown
+        volume increase
+        volume decrease
     ",
     )
+}
+
+fn volume(increase: bool) -> String {
+    let volume = i32::from(Audio::read().volume());
+
+    let step = if increase { 5 } else { -5 };
+
+    let changed = (volume + step).clamp(0, 100);
+
+    Audio::set_volume(changed as u8);
+
+    format!("ok: new volume is {}", changed)
 }

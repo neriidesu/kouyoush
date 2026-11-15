@@ -16,6 +16,7 @@ fn main() {
         .window_per_monitor(bar::view)
         .window_per_monitor(overlay::view)
         .ipc("launcher", overlay::launcher::ipc)
+        .ipc("media", overlay::control_center::media::ipc)
         .ipc("control", overlay::control_center::ipc)
         .run();
 }
