@@ -11,7 +11,7 @@ use amane::{
     Full, LayerWindow, Monitor, Padding, Rectangle, Row, Size::Parent, Stack, Vertical::Top, Zone,
     children,
 };
-
+// TODO Add system tray
 use crate::theme;
 
 pub fn reserved() -> f32 {

@@ -1,6 +1,7 @@
 mod art;
 mod bar;
 mod clock;
+mod fonts;
 mod media_extended;
 mod overlay;
 mod paths;
@@ -11,8 +12,10 @@ use amane::App;
 
 fn main() {
     App::new()
-        .font("FiraCode Nerd Font")
+        .font(fonts::BODY)
         .window_per_monitor(bar::view)
         .window_per_monitor(overlay::view)
+        .ipc("launcher", overlay::launcher::ipc)
+        .ipc("control", overlay::control_center::ipc)
         .run();
 }

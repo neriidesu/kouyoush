@@ -6,8 +6,11 @@ use std::{fmt, time::Duration};
 
 use amane::{Media, MediaPlayer, Service};
 
-#[derive(Copy, Clone, Debug, PartialEq)]
+use crate::overlay::{Overlay, control_center::player};
+
+#[derive(Copy, Clone, Debug, PartialEq, Default)]
 pub enum LoopState {
+    #[default]
     None,
     Playlist,
     Track,
@@ -19,6 +22,7 @@ impl fmt::Display for LoopState {
     }
 }
 
+#[derive(Default)]
 pub struct MediaExtended {
     current_album: String,
     shuffle: bool,
@@ -27,41 +31,23 @@ pub struct MediaExtended {
 
 impl Service for MediaExtended {
     fn new() -> Self {
-        let o = amane::output("playerctl shuffle");
+        let mut media = MediaExtended::default();
 
-        let shuffle = if o.to_lowercase() == "on" {
-            true
-        } else {
-            false
-        };
+        media.update();
 
-        let o = amane::output("playerctl loop");
-
-        let loop_state = match o.to_lowercase().as_str() {
-            "playlist" => LoopState::Playlist,
-            "track" => LoopState::Track,
-            _ => LoopState::None,
-        };
-
-        Self {
-            current_album: String::from(""),
-            shuffle,
-            loop_state,
-        }
+        media
     }
 
     fn interval() -> std::time::Duration {
-        Duration::from_secs(1)
+        Duration::from_millis(1000)
     }
 
     fn update(&mut self) -> bool {
-        if let Some(player) = Media::read().active() {
-            let new = Self::get_album(player);
+        let media = Media::read();
+        let player = player::shown(&media, &Overlay::read());
 
-            if self.current_album != new {
-                self.current_album = new;
-                return true;
-            }
+        if let Some(player) = player {
+            let album = Self::get_album(player);
 
             let o = amane::output(&format!("playerctl shuffle -p {}", Self::get_name(player)));
 
@@ -71,11 +57,6 @@ impl Service for MediaExtended {
                 false
             };
 
-            if self.shuffle != shuffle {
-                self.shuffle = shuffle;
-                return true;
-            }
-
             let o = amane::output("playerctl loop");
 
             let loop_state = match o.to_lowercase().as_str() {
@@ -84,10 +65,15 @@ impl Service for MediaExtended {
                 _ => LoopState::None,
             };
 
-            if self.loop_state != loop_state {
-                self.loop_state = loop_state;
-                return true;
-            }
+            let changed = self.current_album != album
+                || self.shuffle != shuffle
+                || self.loop_state != loop_state;
+
+            self.loop_state = loop_state;
+            self.current_album = album;
+            self.shuffle = shuffle;
+
+            return changed;
         }
 
         false
@@ -108,7 +94,10 @@ impl MediaExtended {
     }
 
     pub fn toggle_shuffle() {
-        if let Some(player) = Media::read().active() {
+        let media = Media::read();
+        let player = player::shown(&media, &Overlay::read());
+
+        if let Some(player) = player {
             amane::output(&format!(
                 "playerctl shuffle toggle -p {}",
                 Self::get_name(player)
@@ -117,7 +106,10 @@ impl MediaExtended {
     }
 
     pub fn next_loop_state() {
-        if let Some(player) = Media::read().active() {
+        let media = Media::read();
+        let player = player::shown(&media, &Overlay::read());
+
+        if let Some(player) = player {
             let state = match MediaExtended::read().loop_state() {
                 LoopState::None => LoopState::Playlist,
                 LoopState::Playlist => LoopState::Track,
@@ -129,6 +121,33 @@ impl MediaExtended {
                 state,
                 Self::get_name(player)
             ));
+        }
+    }
+
+    pub fn previous() {
+        let media = Media::read();
+        let player = player::shown(&media, &Overlay::read());
+
+        if let Some(player) = player {
+            player.previous();
+        }
+    }
+
+    pub fn next() {
+        let media = Media::read();
+        let player = player::shown(&media, &Overlay::read());
+
+        if let Some(player) = player {
+            player.next();
+        }
+    }
+
+    pub fn play_pause() {
+        let media = Media::read();
+        let player = player::shown(&media, &Overlay::read());
+
+        if let Some(player) = player {
+            player.play_pause();
         }
     }
 
@@ -161,6 +180,35 @@ impl MediaExtended {
         );
 
         amane::output(&cmd)
+    }
+
+    // ipc target returns string
+    pub fn volup() -> String {
+        let media = Media::read();
+        let player = player::shown(&media, &Overlay::read());
+
+        if let Some(player) = player {
+            let vol = Self::get_volume(player);
+            let vol = vol + 0.05;
+            Self::set_volume(player, vol);
+            return format!("ok: vol {}", vol);
+        }
+
+        String::from("err: no media player found")
+    }
+
+    pub fn voldown() -> String {
+        let media = Media::read();
+        let player = player::shown(&media, &Overlay::read());
+
+        if let Some(player) = player {
+            let vol = Self::get_volume(player);
+            let vol = vol - 0.05;
+            Self::set_volume(player, vol);
+            return format!("ok: vol {}", vol);
+        }
+
+        String::from("err: no media player found")
     }
 
     fn get_name(player: &MediaPlayer) -> &str {

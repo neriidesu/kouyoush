@@ -3,14 +3,15 @@ use std::{collections::HashMap, time::Duration};
 use amane::{
     Animation, Button, Center, Color, Column, Full, Image,
     Justify::{SpaceAround, SpaceBetween},
-    Media, Point, Pointer, Rectangle, Row, Service,
+    Media, MediaPlayer, Point, Pointer, Rectangle, Row, Service,
     Size::Parent,
     Stack, Text, Widget, children,
 };
 
 use crate::{
-    art,
+    art, fonts,
     media_extended::{LoopState, MediaExtended},
+    overlay::{Overlay, control_center::player},
     theme::{self, Theme},
     widgets::scrolling_text::ScrollingText,
 };
@@ -24,15 +25,29 @@ const TEXT_MAX_WIDTH: f32 = 250.0;
 const CARD_WIDTH: f32 = 300.0;
 const BUTTON_SIZE: f32 = 50.0;
 
-pub fn view(theme: &Theme) -> Rectangle {
+const SWITCH_DISTANCE: f32 = 100.0;
+
+// with several players open, a switch arrow sits on either side of the card
+const ARROW_WIDTH: f32 = 30.0;
+const ARROW_INSET: f32 = CARD_WIDTH / 2.0 - ARROW_WIDTH;
+
+const PREVIOUS_PLAYER_ICON: &str = "󰁍";
+const NEXT_PLAYER_ICON: &str = "󰁔";
+
+pub fn view(overlay: &Overlay, theme: &Theme) -> Stack {
     let media = Media::read();
     let media_extended = MediaExtended::read();
+
+    let player = player::shown(&media, overlay);
+
+    let several = media.players().len() > 1;
+    let switch = overlay.player_switch.value();
 
     let card_height = 500.0;
 
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
 
-    items.push(Box::new(cover(media.art_url(), theme)));
+    items.push(Box::new(cover(player, theme)));
     items.push(Box::new(State::read().title_text.view()));
     items.push(Box::new(State::read().info_text.view()));
     items.push(Box::new(
@@ -41,31 +56,100 @@ pub fn view(theme: &Theme) -> Rectangle {
             .height(1.0)
             .fill(theme.primary),
     ));
-    items.push(Box::new(progress(theme, media.position(), media.length())));
-    items.push(Box::new(buttons(
-        media.playing(),
-        media_extended.shuffle(),
-        media_extended.loop_state(),
-    )));
 
-    let content = Column::new(items)
+    if let Some(player) = player {
+        items.push(Box::new(progress(
+            theme,
+            player.position(),
+            player.length(),
+        )));
+        items.push(Box::new(buttons(
+            player.playing(),
+            media_extended.shuffle(),
+            media_extended.loop_state(),
+        )));
+    }
+
+    let column = Column::new(items)
         .width(Parent)
         .height(Parent)
         .align(Center)
         .justify(SpaceAround)
         .gap(GAP);
 
-    Rectangle::new()
+    let content = Rectangle::new()
+        .width(Parent)
+        .height(Parent)
+        .child(column)
+        .translate(switch * SWITCH_DISTANCE, 0.0);
+
+    let card = Rectangle::new()
         .width(CARD_WIDTH)
         .height(card_height)
         .fill(theme.surface)
         .radius(CARD_RADIUS)
         .padding(CARD_PADDING)
         .child(content)
-        .clip()
+        .clip();
+
+    let mut layers: Vec<Box<dyn Widget>> = vec![Box::new(card)];
+
+    if several {
+        layers.push(Box::new(arrow(
+            overlay,
+            theme,
+            ARROW_WIDTH,
+            -1,
+            ARROW_INSET,
+        )));
+        layers.push(Box::new(arrow(
+            overlay,
+            theme,
+            ARROW_WIDTH,
+            1,
+            CARD_WIDTH - ARROW_INSET - ARROW_WIDTH,
+        )));
+    };
+
+    Stack::new(layers).width(CARD_WIDTH).height(card_height)
 }
 
-fn cover(url: &str, theme: &Theme) -> Rectangle {
+// a tall button at the card's edge that shows the player before or after this one
+fn arrow(overlay: &Overlay, theme: &Theme, height: f32, direction: i32, x: f32) -> Rectangle {
+    let (name, icon) = if direction < 0 {
+        ("media:previous-player", PREVIOUS_PLAYER_ICON)
+    } else {
+        ("media:next-player", NEXT_PLAYER_ICON)
+    };
+
+    let hover_name = String::from(name);
+
+    // let amount = motion::fade(name, fade_target(overlay, name));
+
+    let fill = theme.text;
+
+    Rectangle::new()
+        .width(ARROW_WIDTH)
+        .height(height)
+        .radius(12.0)
+        // .fill(fill)
+        .translate(x, -8.0)
+        .cursor(Pointer)
+        // .on_hover(move |inside| hover(hover_name.clone(), inside))
+        .on_click(move |_| player::switch(direction))
+        .align_child(Center, Center)
+        .child(
+            Text::new(icon)
+                .size(16.0)
+                .font(fonts::NERD)
+                .tight()
+                .color(theme.text),
+        )
+}
+
+fn cover(player: Option<&MediaPlayer>, theme: &Theme) -> Rectangle {
+    let url = player.map_or("", MediaPlayer::art_url);
+
     let slot = Rectangle::new()
         .width(COVER_ART_SIZE)
         .height(COVER_ART_SIZE)
@@ -132,11 +216,12 @@ fn progress(theme: &Theme, pos: Duration, length: Duration) -> Row {
 
 fn seek(point: Point, width: f32, length: u64) {
     let media = Media::read();
+    let player = player::shown(&media, &Overlay::read());
 
     let pos = (point.x / width).clamp(0.0, 1.0);
 
     let pos = (pos * length as f32) as u64;
-    if let Some(player) = media.active() {
+    if let Some(player) = player {
         MediaExtended::set_pos(player, pos);
     }
 }
@@ -174,10 +259,14 @@ fn buttons(is_playing: bool, shuffle: bool, loop_state: LoopState) -> Row {
         MediaExtended::toggle_shuffle()
     })));
     items.push(Box::new(button(1, String::from("󰒮"), |_| {
-        Media::previous()
+        MediaExtended::previous();
     })));
-    items.push(Box::new(button(2, play_string, |_| Media::play_pause())));
-    items.push(Box::new(button(3, String::from("󰒭"), |_| Media::next())));
+    items.push(Box::new(button(2, play_string, |_| {
+        MediaExtended::play_pause()
+    })));
+    items.push(Box::new(button(3, String::from("󰒭"), |_| {
+        MediaExtended::next()
+    })));
     items.push(Box::new(button(4, loop_string, |_| {
         MediaExtended::next_loop_state()
     })));
@@ -238,6 +327,7 @@ impl Service for ButtonAnimation {
     fn listen() {}
 }
 
+#[derive(Default)]
 struct State {
     song_title: String,
     info_line: String,
@@ -247,20 +337,42 @@ struct State {
 
 impl Service for State {
     fn new() -> Self {
+        let mut state = State::default();
+
+        state.update();
+
+        state
+    }
+
+    fn interval() -> std::time::Duration {
+        Duration::from_millis(1000)
+    }
+
+    fn update(&mut self) -> bool {
         let media = Media::read();
         let media_extended = MediaExtended::read();
         let theme = theme::current();
 
+        let overlay = Overlay::read();
+        let player = player::shown(&media, &overlay);
+
+        let (title, artist) = match player {
+            Some(player) if !player.title().is_empty() => (player.title(), player.artist()),
+            _ => ("Nothing playing", "Open Spotify or another media player"),
+        };
+
         let album = media_extended.current_album();
-        let artist = media.artist();
         let new_line = if album != "" {
             format!("{}・{}", artist, album)
         } else {
             format!("{}", artist)
         };
 
+        let changed = title != self.song_title || new_line != self.info_line;
+
+        self.song_title = title.to_string();
         let title = ScrollingText::new(
-            media.title(),
+            &self.song_title,
             theme.text,
             18.0,
             700.into(),
@@ -270,8 +382,12 @@ impl Service for State {
             1.0,
         );
 
+        self.title_text = title;
+
+        self.info_line = new_line;
+
         let info = ScrollingText::new(
-            &new_line,
+            &self.info_line,
             theme.secondary_text,
             12.0,
             400.into(),
@@ -280,67 +396,8 @@ impl Service for State {
             SCROLL_SPEED * (12.0 / 18.0),
             1.0,
         );
+        self.info_text = info;
 
-        Self {
-            song_title: String::from(""),
-            info_line: String::from(""),
-            title_text: title,
-            info_text: info,
-        }
-    }
-
-    fn interval() -> std::time::Duration {
-        Duration::from_secs(1)
-    }
-
-    fn update(&mut self) -> bool {
-        let media = Media::read();
-        let media_extended = MediaExtended::read();
-        let theme = theme::current();
-        let new_title = media.title();
-
-        let album = media_extended.current_album();
-        let artist = media.artist();
-        let new_line = if album != "" {
-            format!("{}・{}", artist, album)
-        } else {
-            format!("{}", artist)
-        };
-
-        if new_title != self.song_title {
-            self.song_title = new_title.to_string();
-            let title = ScrollingText::new(
-                &self.song_title,
-                theme.text,
-                18.0,
-                700.into(),
-                20.0,
-                TEXT_MAX_WIDTH,
-                SCROLL_SPEED,
-                1.0,
-            );
-
-            self.title_text = title;
-            return true;
-        }
-
-        if new_line != self.info_line {
-            self.info_line = new_line;
-
-            let info = ScrollingText::new(
-                &self.info_line,
-                theme.secondary_text,
-                12.0,
-                400.into(),
-                20.0,
-                TEXT_MAX_WIDTH,
-                SCROLL_SPEED * (12.0 / 18.0),
-                1.0,
-            );
-            self.info_text = info;
-            return true;
-        }
-
-        false
+        changed
     }
 }

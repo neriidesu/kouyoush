@@ -17,6 +17,22 @@ pub struct ScrollingText {
     start: Instant,
 }
 
+impl Default for ScrollingText {
+    fn default() -> Self {
+        Self {
+            content: Default::default(),
+            color: Color::TRANSPARENT,
+            size: Default::default(),
+            weight: Default::default(),
+            height: Default::default(),
+            max_width: Default::default(),
+            scroll_speed: Default::default(),
+            wait_time: Default::default(),
+            start: Instant::now(),
+        }
+    }
+}
+
 impl ScrollingText {
     pub fn new(
         content: &str,

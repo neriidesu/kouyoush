@@ -1,4 +1,5 @@
 mod media;
+pub mod player;
 mod power_menu;
 
 /* TODO
@@ -14,6 +15,8 @@ use amane::{
 
 use crate::{
     clock::Clock,
+    fonts,
+    media_extended::MediaExtended,
     overlay::{PanelContainer, PanelView, Region, state::Overlay},
     theme::Theme,
 };
@@ -79,7 +82,11 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
 }
 
 fn content(overlay: &Overlay, theme: &Theme, width: f32) -> Rectangle {
-    let row = Row::new(children![power_menu::view(theme), media::view(theme)]).gap(GAP);
+    let row = Row::new(children![
+        power_menu::view(theme),
+        media::view(overlay, theme)
+    ])
+    .gap(GAP);
     // TODO: add weather icon
     let splash = Row::new(children![
         Column::new(children![
@@ -91,7 +98,7 @@ fn content(overlay: &Overlay, theme: &Theme, width: f32) -> Rectangle {
         Text::new("紅葉")
             .color(theme.surface)
             .size(50.0)
-            .font("Yu Mincho"),
+            .font(fonts::JP),
     ])
     .width(Parent)
     .justify(SpaceBetween)
@@ -117,8 +124,49 @@ fn get_greeting() -> String {
     } else if clock.hour < 10 {
         String::from("おはよう〜")
     } else if clock.hour < 18 {
-        String::from("こんいちは〜")
+        String::from("こんにちは〜")
     } else {
         String::from("こんばんは〜")
     }
+}
+
+pub fn ipc(arguments: &[String]) -> String {
+    let command = arguments.first().map(String::as_str).unwrap_or("");
+
+    // let mut overlay = Overlay::write();
+
+    let response = match command {
+        "playpause" => {
+            MediaExtended::play_pause();
+            String::new()
+        }
+        "volup" => MediaExtended::volup(),
+        "voldown" => MediaExtended::voldown(),
+        "prev" => {
+            MediaExtended::previous();
+            String::new()
+        }
+        "next" => {
+            MediaExtended::next();
+            String::new()
+        }
+        _ => help(),
+    };
+
+    if response.is_empty() {
+        String::from("ok")
+    } else {
+        response
+    }
+}
+fn help() -> String {
+    String::from(
+        "紅葉sh -> control:
+        playpause
+        prev
+        next
+        volup
+        voldown
+    ",
+    )
 }

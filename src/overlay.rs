@@ -1,10 +1,11 @@
 pub mod control_center;
+pub mod launcher;
 mod panel;
 mod region;
 mod state;
 use amane::{
-    Canvas, Color, Horizontal, InputArea, Layer, LayerWindow, Monitor, Path, Rectangle, Row,
-    Service, Shape, Size::Parent, Stack, Vertical, Widget, Zone, children, shapes,
+    Canvas, Color, Horizontal, InputArea, Key, Keyboard, Layer, LayerWindow, Monitor, Path,
+    Rectangle, Row, Service, Shape, Size::Parent, Stack, Vertical, Widget, Zone, children, shapes,
 };
 
 use crate::{
@@ -15,7 +16,7 @@ use crate::{
 pub use region::Region;
 pub use state::Overlay;
 pub struct PanelView {
-    pub monitor: Option<Monitor>,
+    pub monitor: Option<String>,
     pub container: PanelContainer,
     pub input: Region,
     pub reach: Region,
@@ -34,12 +35,28 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
 
     let mut panels: Vec<PanelView> = Vec::new();
 
+    if let Some(panel) = launcher::view(&overlay, &theme, screen) {
+        panels.push(panel);
+    }
+
     if let Some(panel) = control_center::view(&overlay, &theme, screen) {
         panels.push(panel);
     }
 
     let Some(first) = panels.first() else {
         return empty(screen);
+    };
+
+    /*
+     * the launcher and a password field are typed into, so they take the
+     * keyboard while open; the utility center takes it once clicked, for escape
+     */
+    let keyboard = if overlay.launcher.shown {
+        Keyboard::Exclusive
+    // } else if overlay.utility.shown {
+    // Keyboard::OnDemand
+    } else {
+        Keyboard::None
     };
 
     let mut reach = first.reach;
@@ -55,7 +72,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
 
     for panel in panels {
         if let Some(mon) = panel.monitor {
-            if mon.name == monitor.name {
+            if mon == monitor.name {
                 areas.push(input_area(panel.input.within(reach)));
 
                 panel_containers.push(panel.container);
@@ -70,10 +87,15 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .anchor_horizontal(Horizontal::Left)
         .layer(Layer::Overlay)
         .space(Zone::Respect)
-        // .keyboard(keyboard)
-        // .on_key(key_pressed)
+        .keyboard(keyboard)
+        .on_key(key_pressed)
         .input_region(areas)
         .child(stack_containers(&theme, panel_containers))
+}
+
+// only one panel is out at a time, so only one of these acts on the key
+fn key_pressed(key: Key) {
+    launcher::key_pressed(key);
 }
 fn input_area(region: Region) -> InputArea {
     InputArea {

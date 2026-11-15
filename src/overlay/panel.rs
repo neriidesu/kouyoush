@@ -1,7 +1,7 @@
 use amane::{Animation, Monitor};
 
 pub struct Panel {
-    pub monitor: Option<Monitor>,
+    pub monitor: Option<String>,
 
     pub shown: bool,
 
@@ -24,7 +24,9 @@ impl Panel {
         }
     }
 
-    pub fn show(&mut self) {
+    pub fn show(&mut self, monitor: String) {
+        self.monitor = Some(monitor);
+
         self.shown = true;
         self.was_hovered = false;
 
@@ -39,16 +41,10 @@ impl Panel {
     }
 
     pub fn toggle(&mut self, monitor: Monitor) {
-        let mon = Some(monitor);
-
         if self.shown {
-            if self.monitor == mon {
-                self.hide();
-            }
+            self.hide();
         } else {
-            self.show();
+            self.show(monitor.name);
         }
-
-        self.monitor = mon;
     }
 }

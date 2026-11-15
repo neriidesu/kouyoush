@@ -36,6 +36,15 @@ pub struct Theme {
     pub orange: Color,
 }
 
+pub fn alpha(color: &Color, alpha: f32) -> Color {
+    let r = color.red();
+    let g = color.green();
+    let b = color.blue();
+    let a = (alpha.clamp(0.0, 1.0) * 255.0) as u8;
+
+    Color::rgba(r, g, b, a)
+}
+
 pub fn current() -> Theme {
     // TODO: read matugen theme
 
