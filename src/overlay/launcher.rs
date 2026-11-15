@@ -375,6 +375,7 @@ pub fn ipc(arguments: &[String]) -> String {
 
 fn show(overlay: &mut Overlay) {
     overlay.control_center.hide();
+    overlay.wallpaper_picker.hide();
     overlay.launcher.show(String::from("DP-2")); //TODO: Add default window to settings
     reset_list(overlay);
 }

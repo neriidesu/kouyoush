@@ -3,8 +3,12 @@ use amane::{Animation, Monitor, Service};
 use super::panel::Panel;
 
 pub struct Overlay {
+    // panels
     pub control_center: Panel,
     pub launcher: Panel,
+    pub wallpaper_picker: Panel,
+
+    // launcher
     pub query: String,
     // the chosen result, and the first result the list shows
     pub selected: usize,
@@ -25,6 +29,8 @@ impl Service for Overlay {
         Self {
             control_center: Panel::new(),
             launcher: Panel::new(),
+            wallpaper_picker: Panel::new(),
+
             query: String::new(),
             selected: 0,
             first: 0,
@@ -46,6 +52,7 @@ impl Overlay {
         let mut overlay = Self::write();
 
         overlay.launcher.hide();
+        overlay.wallpaper_picker.hide();
 
         overlay.control_center.toggle(monitor);
     }

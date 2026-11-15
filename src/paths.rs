@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+use std::{env, path::PathBuf};
 
 pub fn config_dir() -> PathBuf {
     resolve("config", &|key| std::env::var_os(key))
@@ -9,6 +9,9 @@ pub fn state_dir() -> PathBuf {
 pub fn cache_dir() -> PathBuf {
     resolve("cache", &|key| std::env::var_os(key))
 }
+pub fn home_dir() -> PathBuf {
+    env::home_dir().unwrap()
+}
 
 fn resolve(kind: &str, env: &impl Fn(&str) -> Option<std::ffi::OsString>) -> PathBuf {
     let absolute = |key| {
@@ -17,7 +20,7 @@ fn resolve(kind: &str, env: &impl Fn(&str) -> Option<std::ffi::OsString>) -> Pat
             .filter(|path| path.is_absolute())
     };
     if kind == "config"
-        && let Some(path) = absolute("KAJITSU_CONFIG_DIR")
+        && let Some(path) = absolute("KOUYOU_CONFIG_DIR")
     {
         return path;
     }

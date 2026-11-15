@@ -3,6 +3,7 @@ pub mod launcher;
 mod panel;
 mod region;
 mod state;
+pub mod wallpaper_picker;
 use amane::{
     Canvas, Color, Horizontal, InputArea, Key, Keyboard, Layer, LayerWindow, Monitor, Path,
     Rectangle, Row, Service, Shape, Size::Parent, Stack, Vertical, Widget, Zone, children, shapes,
@@ -39,6 +40,10 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         panels.push(panel);
     }
 
+    if let Some(panel) = wallpaper_picker::view(&overlay, &theme, screen) {
+        panels.push(panel);
+    }
+
     if let Some(panel) = control_center::view(&overlay, &theme, screen) {
         panels.push(panel);
     }
@@ -51,7 +56,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
      * the launcher and a password field are typed into, so they take the
      * keyboard while open; the utility center takes it once clicked, for escape
      */
-    let keyboard = if overlay.launcher.shown {
+    let keyboard = if overlay.launcher.shown || overlay.wallpaper_picker.shown {
         Keyboard::Exclusive
     // } else if overlay.utility.shown {
     // Keyboard::OnDemand
@@ -96,6 +101,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
 // only one panel is out at a time, so only one of these acts on the key
 fn key_pressed(key: Key) {
     launcher::key_pressed(key);
+    wallpaper_picker::key_pressed(key);
 }
 fn input_area(region: Region) -> InputArea {
     InputArea {
