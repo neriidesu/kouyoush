@@ -1,7 +1,7 @@
 use amane::{Animation, Monitor};
 
 pub struct Panel {
-    pub monitor: Option<String>,
+    pub monitors: Option<Vec<String>>,
 
     pub shown: bool,
 
@@ -16,7 +16,7 @@ pub struct Panel {
 impl Panel {
     pub fn new() -> Self {
         Self {
-            monitor: None,
+            monitors: None,
             shown: false,
             hovered: false,
             was_hovered: false,
@@ -25,7 +25,14 @@ impl Panel {
     }
 
     pub fn show(&mut self, monitor: String) {
-        self.monitor = Some(monitor);
+        let all_monitors: Vec<String> = vec![String::from("DP-2"), String::from("DP-3")];
+        // TODO: set in settings or dynamically?
+
+        if monitor == "ALL" {
+            self.monitors = Some(all_monitors);
+        } else {
+            self.monitors = Some(vec![monitor]);
+        }
 
         self.shown = true;
         self.was_hovered = false;

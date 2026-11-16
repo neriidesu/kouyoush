@@ -1,4 +1,4 @@
-use amane::{Animation, Monitor, Service};
+use amane::{Animation, Monitor, Notification, Notifications, Service};
 
 use super::panel::Panel;
 
@@ -22,6 +22,13 @@ pub struct Overlay {
     // what media player is preferred currently, none to use active
     pub player: Option<String>,
     pub player_switch: Animation,
+
+    pub hovered_popup: Option<u32>,
+    // popups closed by hand, which leave before their time
+    pub closed_popups: Vec<u32>,
+
+    // notifications closed in the list, fading out before they are dismissed
+    pub dismissing: Vec<u32>,
 }
 
 impl Service for Overlay {
@@ -41,6 +48,10 @@ impl Service for Overlay {
 
             player: None,
             player_switch: Animation::new(0.0),
+
+            hovered_popup: None,
+            closed_popups: Vec::new(),
+            dismissing: Vec::new(),
         }
     }
 
@@ -67,6 +78,34 @@ impl Overlay {
         }
 
         overlay.dismiss_if_left();
+    }
+
+    pub fn hover_popup(id: u32, inside: bool) {
+        let mut overlay = Self::write();
+
+        if inside {
+            overlay.hovered_popup = Some(id);
+        } else if overlay.hovered_popup == Some(id) {
+            overlay.hovered_popup = None;
+        }
+    }
+
+    // only the popup goes, the notification stays in the list
+    pub fn close_popup(id: u32) {
+        let listed: Vec<u32> = Notifications::read()
+            .list()
+            .iter()
+            .map(Notification::id)
+            .collect();
+
+        let mut overlay = Self::write();
+
+        // ids of notifications already gone are dropped, so the list stays short
+        overlay
+            .closed_popups
+            .retain(|closed| listed.contains(closed));
+
+        overlay.closed_popups.push(id);
     }
 
     fn dismiss_if_left(&mut self) {

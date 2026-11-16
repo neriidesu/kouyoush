@@ -98,7 +98,7 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
     };
 
     Some(PanelView {
-        monitor: overlay.launcher.monitor.clone(),
+        monitors: overlay.launcher.monitors.clone(),
         container,
         input,
         reach,

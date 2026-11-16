@@ -3,10 +3,10 @@ pub mod player;
 mod power_menu;
 
 /* TODO
-* Music player switch
-* Add settings button
-* Add wallpaper button
-* Weather section
+ TODO: Add settings button
+ TODO: Weather section
+ TODO: Add audio output switch buttons (speaker/headphones, set which one in settings)
+ TODO: Add notifications list
 */
 use amane::{
     Audio, Center, Column, Justify::SpaceBetween, Padding, Rectangle, Row, Service, Size::Parent,
@@ -73,7 +73,7 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
     };
 
     Some(PanelView {
-        monitor: overlay.control_center.monitor.clone(),
+        monitors: overlay.control_center.monitors.clone(),
         container,
         input,
         reach,

@@ -1,9 +1,12 @@
 pub mod control_center;
 pub mod launcher;
 mod panel;
+mod popups;
 mod region;
 mod state;
+mod utility;
 pub mod wallpaper_picker;
+
 use amane::{
     Canvas, Color, Horizontal, InputArea, Key, Keyboard, Layer, LayerWindow, Monitor, Path,
     Rectangle, Row, Service, Shape, Size::Parent, Stack, Vertical, Widget, Zone, children, shapes,
@@ -11,13 +14,15 @@ use amane::{
 
 use crate::{
     bar,
+    compositor::Compositor,
     theme::{self, Theme},
+    wallpaper::Wallpaper,
 };
 
 pub use region::Region;
 pub use state::Overlay;
 pub struct PanelView {
-    pub monitor: Option<String>,
+    pub monitors: Option<Vec<String>>,
     pub container: PanelContainer,
     pub input: Region,
     pub reach: Region,
@@ -45,6 +50,10 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     }
 
     if let Some(panel) = control_center::view(&overlay, &theme, screen) {
+        panels.push(panel);
+    }
+
+    if let Some(panel) = popups::view(&overlay, &theme, screen) {
         panels.push(panel);
     }
 
@@ -76,8 +85,8 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     let mut areas = Vec::new();
 
     for panel in panels {
-        if let Some(mon) = panel.monitor {
-            if mon == monitor.name {
+        if let Some(mon) = panel.monitors {
+            if mon.contains(&monitor.name) {
                 areas.push(input_area(panel.input.within(reach)));
 
                 panel_containers.push(panel.container);
@@ -85,13 +94,19 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         }
     }
 
+    let space = if Compositor::read().has_fullscreen.contains(&monitor.name) {
+        Zone::Ignore
+    } else {
+        Zone::Respect
+    };
+
     LayerWindow::new()
         .width(screen.width)
         .height(screen.height)
         .anchor_vertical(Vertical::Top)
         .anchor_horizontal(Horizontal::Left)
         .layer(Layer::Overlay)
-        .space(Zone::Respect)
+        .space(space)
         .keyboard(keyboard)
         .on_key(key_pressed)
         .input_region(areas)
