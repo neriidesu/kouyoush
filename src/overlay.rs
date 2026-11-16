@@ -32,6 +32,9 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     let theme = theme::current();
     let overlay = Overlay::read();
 
+    // immediatly read then drop to activate wallpaper on startup
+    drop(Wallpaper::read());
+
     let screen = Region {
         x: 0.0,
         y: 0.0,

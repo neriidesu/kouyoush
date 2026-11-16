@@ -1,4 +1,4 @@
-use amane::{Center, Monitor, Row, Size::Parent, Start, Widget};
+use amane::{Center, Media, Monitor, Row, Service, Size::Parent, Start, Widget};
 
 use crate::{
     bar::{commons::separator, media, workspaces},
@@ -10,8 +10,12 @@ pub fn view(monitor: &Monitor, theme: &Theme, width: f32) -> Row {
 
     items.push(Box::new(separator(theme, -1)));
     items.push(Box::new(workspaces::view(monitor, theme)));
-    items.push(Box::new(separator(theme, 0)));
-    items.push(Box::new(media::view(theme)));
+
+    if Media::read().active() != None {
+        items.push(Box::new(separator(theme, 0)));
+        items.push(Box::new(media::view(theme)));
+    }
+
     items.push(Box::new(separator(theme, 1)));
 
     Row::new(items)

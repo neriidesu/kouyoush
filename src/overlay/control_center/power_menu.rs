@@ -16,7 +16,7 @@ use super::{CARD_PADDING, CARD_RADIUS};
 
 pub fn view(theme: &Theme) -> Rectangle {
     let card_width = POWER_BUTTON_SIZE + CARD_PADDING * 2.0;
-    let card_height = 500.0;
+    let card_height = 400.0;
 
     let buttons = Column::new(children![
         button(theme, 0, String::from("󰌾"), on_lock),

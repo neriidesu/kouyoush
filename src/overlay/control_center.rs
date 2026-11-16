@@ -1,3 +1,4 @@
+mod audio_buttons;
 pub mod media;
 pub mod player;
 mod power_menu;
@@ -5,7 +6,6 @@ mod power_menu;
 /* TODO
  TODO: Add settings button
  TODO: Weather section
- TODO: Add audio output switch buttons (speaker/headphones, set which one in settings)
  TODO: Add notifications list
 */
 use amane::{
@@ -16,7 +16,10 @@ use amane::{
 use crate::{
     clock::Clock,
     fonts,
-    overlay::{PanelContainer, PanelView, Region, state::Overlay},
+    overlay::{
+        PanelContainer, PanelView, Region, control_center::audio_buttons::AudioSwitcher,
+        state::Overlay,
+    },
     theme::Theme,
 };
 
@@ -81,11 +84,14 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
 }
 
 fn content(overlay: &Overlay, theme: &Theme, width: f32) -> Rectangle {
-    let row = Row::new(children![
+    let left_col = Column::new(children![
         power_menu::view(theme),
-        media::view(overlay, theme)
+        audio_buttons::view(theme)
     ])
     .gap(GAP);
+
+    let row = Row::new(children![left_col, media::view(overlay, theme)]).gap(GAP);
+
     // TODO: add weather icon
     let splash = Row::new(children![
         Column::new(children![
@@ -139,7 +145,18 @@ pub fn ipc(arguments: &[String]) -> String {
         "volume" => match second {
             "increase" => volume(true),
             "decrease" => volume(false),
-            _ => String::new(),
+            _ => help(),
+        },
+        "sink" => match second {
+            "speaker" => {
+                AudioSwitcher::to(audio_buttons::SINKTYPE::Speaker);
+                String::new()
+            }
+            "headphones" => {
+                AudioSwitcher::to(audio_buttons::SINKTYPE::Headphones);
+                String::new()
+            }
+            _ => help(),
         },
         _ => help(),
     };
@@ -153,8 +170,8 @@ pub fn ipc(arguments: &[String]) -> String {
 fn help() -> String {
     String::from(
         "紅葉sh -> control:
-        volume increase
-        volume decrease
+        volume <increase|decrease>
+        sink <speaker|headphones>
     ",
     )
 }
