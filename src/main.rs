@@ -1,11 +1,13 @@
 mod art;
 mod bar;
 mod clock;
+mod compositor;
 mod fonts;
 mod media_extended;
 mod overlay;
 mod paths;
 mod theme;
+mod wallpaper;
 mod widgets;
 
 use amane::App;

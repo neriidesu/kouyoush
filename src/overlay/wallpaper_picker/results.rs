@@ -1,18 +1,9 @@
-use std::{env, fs, io, path::PathBuf};
+use std::{fs, io, path::PathBuf};
 
-use crate::paths;
-
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum Kind {
-    Static,
-    Animated,
-}
-
-#[derive(Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Entry {
-    pub kind: Kind,
-    pub path: PathBuf,
-}
+use crate::{
+    paths,
+    wallpaper::{Entry, Kind},
+};
 
 pub fn wallpapers() -> Vec<Entry> {
     let mut found = Vec::new();

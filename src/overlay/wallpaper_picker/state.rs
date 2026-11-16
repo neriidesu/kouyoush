@@ -1,6 +1,6 @@
+use super::results;
+use crate::wallpaper::Entry;
 use amane::{Animation, Service};
-
-use super::results::{self, Entry};
 
 pub struct Picker {
     // all wallpapers
@@ -25,10 +25,14 @@ impl Service for Picker {
 }
 
 impl Picker {
-    pub fn refresh(&mut self) {
+    pub fn refresh(&mut self, current: &Entry) {
         self.wallpapers = results::wallpapers();
 
-        let index = 0;
+        let index = self
+            .wallpapers
+            .iter()
+            .position(|entry| entry == current)
+            .unwrap_or(0);
 
         self.target = index as i64;
         self.position = Animation::new(index as f32);

@@ -7,14 +7,10 @@ use amane::{Key, Padding, Rectangle, Service, Size::Parent, Stack, Widget};
 use crate::{
     overlay::{
         Overlay, PanelContainer, PanelView, Region,
-        wallpaper_picker::{
-            card::Place,
-            results::{Entry, Kind},
-            state::Picker,
-        },
+        wallpaper_picker::{card::Place, state::Picker},
     },
-    paths,
     theme::Theme,
+    wallpaper::{Wallpaper, choose},
 };
 
 const MAX_WIDTH: f32 = 1000.0;
@@ -30,8 +26,6 @@ const PADDING: Padding = Padding {
     bottom: 18.0,
     left: 18.0,
 };
-
-const GAP: f32 = 14.0;
 
 pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelView> {
     let picker = Picker::read();
@@ -50,11 +44,9 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
 
     let y = hidden * (1.0 - progress);
 
-    let entries = results::wallpapers();
-
     let container = PanelContainer::new(x, y, width, HEIGHT)
         .radius(RADIUS)
-        .child(content(&picker, overlay, theme, &entries, width));
+        .child(content(&picker, theme, width));
 
     let input = Region {
         x,
@@ -71,20 +63,14 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
     };
 
     Some(PanelView {
-        monitor: overlay.wallpaper_picker.monitor.clone(),
+        monitors: overlay.wallpaper_picker.monitors.clone(),
         container,
         input,
         reach,
     })
 }
 
-fn content(
-    picker: &Picker,
-    overlay: &Overlay,
-    theme: &Theme,
-    entries: &Vec<Entry>,
-    width: f32,
-) -> Rectangle {
+fn content(picker: &Picker, theme: &Theme, width: f32) -> Rectangle {
     let caro_width = width - PADDING.right - PADDING.left;
     let caro_height = HEIGHT - PADDING.bottom - PADDING.top;
 
@@ -193,7 +179,9 @@ fn show(overlay: &mut Overlay) {
     overlay.launcher.hide();
     overlay.wallpaper_picker.show(String::from("DP-2")); //TODO: Add default window to settings
 
-    Picker::write().refresh();
+    let wallpaper = Wallpaper::read();
+
+    Picker::write().refresh(&wallpaper.chosen);
 }
 
 pub fn ipc(arguments: &[String]) -> String {
@@ -209,29 +197,4 @@ pub fn ipc(arguments: &[String]) -> String {
     }
 
     String::from("ok")
-}
-
-fn choose(entry: &Entry) {
-    if let Some(preview) = entry.path.to_str() {
-        let path = if entry.kind == Kind::Static {
-            &entry.path
-        } else {
-            let wallpaper_engine_path =
-                paths::home_dir().join(".local/share/Steam/steamapps/workshop/content/431960/");
-
-            if let Some(name) = entry.path.file_stem() {
-                &wallpaper_engine_path.join(name)
-            } else {
-                &entry.path
-            }
-        };
-
-        if let Some(path) = path.to_str() {
-            amane::spawn(&format!("skwd-paper-v2 apply '*' {} --replace-all", path));
-            amane::spawn(&format!(
-                "magick {preview} /usr/share/sddm/themes/nerii-shell/Assets/wallpaper.png"
-            ));
-            amane::spawn(&format!("matugen image {preview} --source-color-index 0"));
-        }
-    }
 }
