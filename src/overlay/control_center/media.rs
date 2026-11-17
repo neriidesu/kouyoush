@@ -317,6 +317,7 @@ struct State {
     info_line: String,
     title_text: ScrollingText,
     info_text: ScrollingText,
+    update: u8,
 }
 
 impl Service for State {
@@ -355,32 +356,35 @@ impl Service for State {
         let changed = title != self.song_title || new_line != self.info_line;
 
         self.song_title = title.to_string();
-        let title = ScrollingText::new(
-            &self.song_title,
-            theme.text,
-            18.0,
-            700.into(),
-            20.0,
-            TEXT_MAX_WIDTH,
-            SCROLL_SPEED,
-            1.0,
-        );
-
-        self.title_text = title;
-
         self.info_line = new_line;
 
-        let info = ScrollingText::new(
-            &self.info_line,
-            theme.secondary_text,
-            12.0,
-            400.into(),
-            20.0,
-            TEXT_MAX_WIDTH,
-            SCROLL_SPEED * (12.0 / 18.0),
-            1.0,
-        );
-        self.info_text = info;
+        if changed || self.update == 0 {
+            let title = ScrollingText::new(
+                &self.song_title,
+                theme.text,
+                18.0,
+                700.into(),
+                20.0,
+                TEXT_MAX_WIDTH,
+                SCROLL_SPEED,
+                1.0,
+            );
+            self.title_text = title;
+
+            let info = ScrollingText::new(
+                &self.info_line,
+                theme.secondary_text,
+                12.0,
+                400.into(),
+                20.0,
+                TEXT_MAX_WIDTH,
+                SCROLL_SPEED * (12.0 / 18.0),
+                1.0,
+            );
+            self.info_text = info;
+        }
+
+        self.update = 1;
 
         changed
     }

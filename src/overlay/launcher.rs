@@ -496,7 +496,6 @@ fn launch_selected() {
 
     let entries = results::find(&overlay.query);
 
-    println!("hlel");
     let Some(entry) = entries.get(overlay.selected) else {
         return;
     };

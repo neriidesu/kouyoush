@@ -29,7 +29,7 @@ pub struct Wallpaper {
 impl Service for Wallpaper {
     fn new() -> Self {
         let entry = read_selection();
-        apply_wallpaper(Some(&entry));
+        start_wallpaper(&entry);
 
         Self { chosen: entry }
     }
@@ -48,16 +48,32 @@ impl Service for Wallpaper {
             }
 
             Self::write().chosen = entry;
-            apply_wallpaper(None);
+            apply_wallpaper();
         }
     }
 }
 
-fn apply_wallpaper(entry: Option<&Entry>) {
-    let entry = match entry {
-        Some(e) => e,
-        None => &Wallpaper::read().chosen,
+fn start_wallpaper(entry: &Entry) {
+    let path = if entry.kind == Kind::Static {
+        &entry.path
+    } else {
+        let wallpaper_engine_path =
+            paths::home_dir().join(".local/share/Steam/steamapps/workshop/content/431960/");
+
+        if let Some(name) = entry.path.file_stem() {
+            &wallpaper_engine_path.join(name)
+        } else {
+            &entry.path
+        }
     };
+
+    if let Some(path) = path.to_str() {
+        amane::spawn(&format!("skwd-paper-v2 apply '*' {} --replace-all", path));
+    }
+}
+
+fn apply_wallpaper() {
+    let entry = &Wallpaper::read().chosen;
 
     if let Some(preview) = entry.path.to_str() {
         let path = if entry.kind == Kind::Static {
