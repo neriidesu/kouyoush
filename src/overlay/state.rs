@@ -7,6 +7,7 @@ pub struct Overlay {
     pub control_center: Panel,
     pub launcher: Panel,
     pub wallpaper_picker: Panel,
+    pub tray: Panel,
 
     // launcher
     pub query: String,
@@ -29,6 +30,9 @@ pub struct Overlay {
 
     // notifications closed in the list, fading out before they are dismissed
     pub dismissing: Vec<u32>,
+
+    // the id of the open tray menu
+    pub tray_id: u32,
 }
 
 impl Service for Overlay {
@@ -37,6 +41,7 @@ impl Service for Overlay {
             control_center: Panel::new(),
             launcher: Panel::new(),
             wallpaper_picker: Panel::new(),
+            tray: Panel::new(),
 
             query: String::new(),
             selected: 0,
@@ -52,6 +57,8 @@ impl Service for Overlay {
             hovered_popup: None,
             closed_popups: Vec::new(),
             dismissing: Vec::new(),
+
+            tray_id: 0,
         }
     }
 
@@ -59,13 +66,36 @@ impl Service for Overlay {
 }
 
 impl Overlay {
+    pub fn open_tray(id: u32, monitor: &String) {
+        let mut overlay = Self::write();
+        overlay.tray_id = id;
+
+        overlay.launcher.hide();
+        overlay.wallpaper_picker.hide();
+        overlay.control_center.hide();
+        overlay.tray.toggle(monitor.clone());
+    }
+
+    pub fn hover_tray(inside: bool) {
+        let mut overlay = Self::write();
+
+        overlay.tray.hovered = inside;
+
+        if inside {
+            overlay.tray.was_hovered = true;
+        }
+
+        overlay.dismiss_if_left();
+    }
+
     pub fn toggle_control_center(monitor: Monitor) {
         let mut overlay = Self::write();
 
         overlay.launcher.hide();
         overlay.wallpaper_picker.hide();
+        overlay.tray.hide();
 
-        overlay.control_center.toggle(monitor);
+        overlay.control_center.toggle(monitor.name);
     }
 
     pub fn hover_control_center(inside: bool) {
@@ -109,7 +139,7 @@ impl Overlay {
     }
 
     fn dismiss_if_left(&mut self) {
-        let panels = vec![&mut self.control_center];
+        let panels = vec![&mut self.control_center, &mut self.tray];
 
         for panel in panels {
             let left = panel.was_hovered && !panel.hovered;

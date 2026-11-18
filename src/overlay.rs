@@ -4,6 +4,7 @@ mod panel;
 mod popups;
 mod region;
 mod state;
+pub mod tray;
 mod utility;
 pub mod wallpaper_picker;
 
@@ -53,6 +54,10 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     }
 
     if let Some(panel) = control_center::view(&overlay, &theme, screen) {
+        panels.push(panel);
+    }
+
+    if let Some(panel) = tray::view(&overlay, &theme, screen) {
         panels.push(panel);
     }
 

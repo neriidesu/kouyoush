@@ -5,13 +5,15 @@ mod left;
 mod media;
 mod network;
 mod right;
+mod tray;
 mod window;
 mod workspaces;
+
 use amane::{
     Full, LayerWindow, Monitor, Padding, Rectangle, Row, Size::Parent, Stack, Vertical::Top, Zone,
     children,
 };
-// TODO Add system tray
+
 use crate::theme;
 
 pub fn reserved() -> f32 {

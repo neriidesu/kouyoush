@@ -177,6 +177,8 @@ pub fn key_pressed(key: Key) {
 fn show(overlay: &mut Overlay) {
     overlay.control_center.hide();
     overlay.launcher.hide();
+    overlay.tray.hide();
+
     overlay.wallpaper_picker.show(String::from("DP-2")); //TODO: Add default window to settings
 
     let wallpaper = Wallpaper::read();

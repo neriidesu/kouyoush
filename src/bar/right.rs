@@ -18,7 +18,6 @@ pub fn view(theme: &Theme, width: f32) -> Row {
     items.push(Box::new(separator(theme, 0)));
     items.push(Box::new(audio::view(theme)));
     items.push(Box::new(separator(theme, 0)));
-    items.push(Box::new(separator(theme, 0)));
     items.push(Box::new(clock(theme)));
     items.push(Box::new(separator(theme, 1)));
 

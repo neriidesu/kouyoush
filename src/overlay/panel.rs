@@ -47,11 +47,11 @@ impl Panel {
         self.progress.to(0.0);
     }
 
-    pub fn toggle(&mut self, monitor: Monitor) {
+    pub fn toggle(&mut self, monitor: String) {
         if self.shown {
             self.hide();
         } else {
-            self.show(monitor.name);
+            self.show(monitor);
         }
     }
 }

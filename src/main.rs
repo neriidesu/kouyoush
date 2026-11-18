@@ -7,6 +7,7 @@ mod media_extended;
 mod overlay;
 mod paths;
 mod theme;
+mod tray;
 mod wallpaper;
 mod widgets;
 

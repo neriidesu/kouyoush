@@ -71,8 +71,6 @@ impl ScrollingText {
         if text_width > self.max_width {
             let seconds = self.start.elapsed().as_secs_f32();
 
-            dbg!(self.start);
-
             let max_x = text_width - self.max_width;
 
             let scroll_length = max_x + self.wait_time * self.scroll_speed * 2.0;
