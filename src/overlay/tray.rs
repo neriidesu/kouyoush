@@ -59,7 +59,7 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
 
     add_entries(theme, id, item.menu(), 0, &mut rows);
 
-    let height = MAX_HEIGHT.min(BASE_HEIGHT + ROW_HEIGHT * rows.len() as f32);
+    let height = MAX_HEIGHT.min(BASE_HEIGHT + ((ROW_HEIGHT + 4.0) * rows.len() as f32));
 
     let hidden = -(height + HIDDEN_MARGIN);
 
