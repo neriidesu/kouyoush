@@ -33,6 +33,9 @@ pub struct Overlay {
 
     // the id of the open tray menu
     pub tray_id: u32,
+
+    // the control under the pointer in the control center, like "tab:wifi"
+    pub hovered: Option<String>,
 }
 
 impl Service for Overlay {
@@ -59,6 +62,8 @@ impl Service for Overlay {
             dismissing: Vec::new(),
 
             tray_id: 0,
+
+            hovered: None,
         }
     }
 
@@ -73,7 +78,7 @@ impl Overlay {
         overlay.launcher.hide();
         overlay.wallpaper_picker.hide();
         overlay.control_center.hide();
-        overlay.tray.toggle(monitor.clone());
+        overlay.tray.toggle(monitor);
     }
 
     pub fn hover_tray(inside: bool) {
@@ -95,7 +100,7 @@ impl Overlay {
         overlay.wallpaper_picker.hide();
         overlay.tray.hide();
 
-        overlay.control_center.toggle(monitor.name);
+        overlay.control_center.toggle(&monitor.name);
     }
 
     pub fn hover_control_center(inside: bool) {

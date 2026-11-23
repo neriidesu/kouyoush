@@ -1,5 +1,5 @@
 use super::results;
-use crate::wallpaper::Entry;
+use crate::services::wallpaper::Entry;
 use amane::{Animation, Service};
 
 pub struct Picker {

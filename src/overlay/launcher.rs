@@ -1,6 +1,9 @@
 mod results;
 
-use std::cell::{Cell, RefCell};
+use std::{
+    cell::{Cell, RefCell},
+    thread,
+};
 
 use amane::{
     Animation, Apps, Center, Column, Image, Key, Padding, Parent, Pointer, Rectangle, Row, Scroll,
@@ -19,7 +22,7 @@ use crate::{
 // the text input's name, which keeps what was typed between redraws
 const INPUT: &str = "launcher";
 
-const MAX_WIDTH: f32 = 438.0;
+const MAX_WIDTH: f32 = 500.0;
 // const HEIGHT: f32 = 600.0;
 const RADIUS: f32 = 12.0;
 const INNER_RADIUS: f32 = 4.0;
@@ -377,7 +380,7 @@ fn show(overlay: &mut Overlay) {
     overlay.control_center.hide();
     overlay.wallpaper_picker.hide();
     overlay.tray.hide();
-    overlay.launcher.show(String::from("DP-2")); //TODO: Add default window to settings
+    overlay.launcher.show(&String::from("DP-2")); //TODO: Add default window to settings
     reset_list(overlay);
 }
 
@@ -505,8 +508,22 @@ fn launch_selected() {
         Kind::App(index) => {
             results::launch_app(*index);
 
+            overlay.query.clear();
+
+            TextInput::set_text(INPUT, "");
+
             overlay.launcher.hide();
         }
-        Kind::Neko => {}
+        Kind::Neko => {
+            thread::spawn(results::neko);
+
+            overlay.query.clear();
+
+            TextInput::set_text(INPUT, "");
+
+            overlay.launcher.hide();
+        }
+
+        Kind::Equation => {}
     }
 }

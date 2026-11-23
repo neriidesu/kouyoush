@@ -9,8 +9,8 @@ use crate::{
         Overlay, PanelContainer, PanelView, Region,
         wallpaper_picker::{card::Place, state::Picker},
     },
+    services::wallpaper::{Wallpaper, choose},
     theme::Theme,
-    wallpaper::{Wallpaper, choose},
 };
 
 const MAX_WIDTH: f32 = 1000.0;
@@ -179,7 +179,7 @@ fn show(overlay: &mut Overlay) {
     overlay.launcher.hide();
     overlay.tray.hide();
 
-    overlay.wallpaper_picker.show(String::from("DP-2")); //TODO: Add default window to settings
+    overlay.wallpaper_picker.show(&String::from("DP-2")); //TODO: Add default window to settings
 
     let wallpaper = Wallpaper::read();
 

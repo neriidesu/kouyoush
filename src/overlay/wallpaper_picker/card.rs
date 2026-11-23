@@ -2,7 +2,7 @@ use amane::{Color, Image, Pointer, Rectangle, Service, Size::Parent};
 
 use crate::overlay::wallpaper_picker::state::Picker;
 
-use crate::wallpaper::Entry;
+use crate::services::wallpaper::Entry;
 const THUMBNAIL_WIDTH: u32 = 160 * 3;
 const THUMBNAIL_HEIGHT: u32 = 90 * 3;
 

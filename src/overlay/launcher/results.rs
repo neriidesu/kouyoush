@@ -1,4 +1,7 @@
 use amane::{Apps, Service};
+use evalexpr::eval;
+use regex::Regex;
+use serde_json::Value;
 
 const COMMAND_PREFIX: &str = ">";
 
@@ -8,6 +11,8 @@ pub enum Kind {
 
     // generate neko
     Neko,
+
+    Equation,
 }
 
 pub struct Entry {
@@ -31,6 +36,10 @@ pub fn empty_text(query: &str) -> &'static str {
 }
 
 pub fn find(query: &str) -> Vec<Entry> {
+    if is_math_expression(query) {
+        return expr(query);
+    }
+
     if let Some(search) = query.strip_prefix(COMMAND_PREFIX) {
         return commands(&search.trim().to_lowercase());
     }
@@ -39,7 +48,6 @@ pub fn find(query: &str) -> Vec<Entry> {
 }
 
 // already sorted by name, so only the filter is left
-// TODO: aditionally sort by usage
 fn apps(search: &str) -> Vec<Entry> {
     let apps = Apps::read();
 
@@ -91,9 +99,26 @@ fn commands(search: &str) -> Vec<Entry> {
     found
 }
 
-// fn clipboard(search: &str) -> Vec<Entry> {
+fn expr(expression: &str) -> Vec<Entry> {
+    let res = eval(expression);
 
-// }
+    let result = match res {
+        Ok(ref r) => r.to_string(),
+        Err(_) => String::from("Math Error"),
+    };
+
+    let description = match res {
+        Ok(_) => None,
+        Err(ref err) => Some(err.to_string()),
+    };
+
+    vec![Entry {
+        name: result,
+        description: description,
+        glyph: Some("\u{f00ec}"),
+        kind: Kind::Equation,
+    }]
+}
 
 pub fn launch_app(index: usize) {
     let apps = Apps::read();
@@ -101,4 +126,49 @@ pub fn launch_app(index: usize) {
         return;
     };
     app.launch();
+}
+
+pub fn neko() {
+    let o = amane::output("curl https://nekos.moe/api/v1/random/image?nsfw=false");
+
+    let json: Value = serde_json::from_str(&o).unwrap();
+
+    let id: String = (&json["images"][0]["id"]).to_string();
+
+    // TODO: set browser in config
+    amane::spawn(&format!("zen-browser https://nekos.moe/image/{id}"));
+}
+
+fn is_math_expression(expr: &str) -> bool {
+    // Allow: digits, operators, parentheses, decimal points,
+    // whitespace, letters (for functions), commas, and colons.
+    let allowed = Regex::new(r"^[\d\s+\-*/:().%^a-zA-Z,]+$").unwrap();
+
+    if !allowed.is_match(expr) {
+        return false;
+    }
+
+    // Must contain at least one operator OR a function call.
+    let has_operator = Regex::new(r"[+\-*/%^]").unwrap();
+    let has_function = Regex::new(r"[a-zA-Z]\s*\(").unwrap();
+
+    if !has_operator.is_match(expr) && !has_function.is_match(expr) {
+        return false;
+    }
+
+    // Reject expressions ending with an operator.
+    let ends_with_operator = Regex::new(r"[+\-*/%^]\s*$").unwrap();
+
+    if ends_with_operator.is_match(expr) {
+        return false;
+    }
+
+    // Reject expressions containing only letters and whitespace.
+    let only_letters = Regex::new(r"^[a-zA-Z\s]+$").unwrap();
+
+    if only_letters.is_match(expr) {
+        return false;
+    }
+
+    true
 }

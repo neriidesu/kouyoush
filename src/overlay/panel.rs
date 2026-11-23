@@ -1,4 +1,4 @@
-use amane::{Animation, Monitor};
+use amane::Animation;
 
 pub struct Panel {
     pub monitors: Option<Vec<String>>,
@@ -24,14 +24,14 @@ impl Panel {
         }
     }
 
-    pub fn show(&mut self, monitor: String) {
+    pub fn show(&mut self, monitor: &String) {
         let all_monitors: Vec<String> = vec![String::from("DP-2"), String::from("DP-3")];
         // TODO: set in settings or dynamically?
 
         if monitor == "ALL" {
             self.monitors = Some(all_monitors);
         } else {
-            self.monitors = Some(vec![monitor]);
+            self.monitors = Some(vec![monitor.clone()]);
         }
 
         self.shown = true;
@@ -47,7 +47,7 @@ impl Panel {
         self.progress.to(0.0);
     }
 
-    pub fn toggle(&mut self, monitor: String) {
+    pub fn toggle(&mut self, monitor: &String) {
         if self.shown {
             self.hide();
         } else {

@@ -1,34 +1,45 @@
-use std::time::Duration;
-
 use amane::{
-    Animation, Center, Color, Cursor::Pointer, Easing, Monitor, Rectangle, Row, Service,
-    Size::Parent, Text, Widget,
+    Center, Cursor::Pointer, Monitor, Rectangle, Row, Service, Size::Parent, Text, Widget,
 };
 
 use crate::{
-    bar::commons::label,
+    fonts,
+    motion::{self, quick},
     overlay::Overlay,
-    theme::{self},
+    theme::Theme,
 };
 
-pub fn view(monitor: &Monitor) -> Rectangle {
+pub fn view(monitor: &Monitor, theme: &Theme) -> Rectangle {
     let window_service = WindowService::read();
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
 
+    let required_width = match Text::new(&window_service.focused_window)
+        .size(fonts::SIZE)
+        .width()
+    {
+        Parent => fonts::SIZE,
+        amane::Size::Fixed(s) => s,
+    }
+    .clamp(0.0, 600.0);
+    let width = quick::follow("bar:window_width", required_width, motion::FAST_EFFECTS);
+
     items.push(Box::new(
-        label(&window_service.focused_window, window_service.color.value()).elide(),
+        Text::new(&window_service.focused_window)
+            .color(theme.secondary_text)
+            .size(fonts::SIZE)
+            .elide(),
     ));
 
     let mo = monitor.clone();
 
     Rectangle::new()
-        .width(window_service.text_width.value())
+        .width(width)
         .height(Parent)
         .clip()
         .child(
             Row::new(items)
                 .height(Parent)
-                .width(window_service.text_width.value())
+                .width(width)
                 .gap(10.0)
                 .justify(Center)
                 .align(Center),
@@ -39,34 +50,18 @@ pub fn view(monitor: &Monitor) -> Rectangle {
 
 fn hover(hover: bool, monitor: Monitor) {
     if hover {
-        WindowService::write().color.to(theme::current().primary);
         Overlay::toggle_control_center(monitor);
-    } else {
-        WindowService::write()
-            .color
-            .to(theme::current().secondary_text);
     }
 }
 
 struct WindowService {
     focused_window: String,
-    text_width: Animation,
-    color: Animation<Color>,
 }
 
 impl Service for WindowService {
     fn new() -> Self {
-        let required_width = match Text::new("紅葉sh").size(14.0).width() {
-            Parent => 14.0,
-            amane::Size::Fixed(s) => s,
-        };
-
         Self {
             focused_window: "紅葉sh".to_string(),
-            text_width: Animation::new(required_width)
-                .duration(Duration::from_millis(100))
-                .easing(Easing::InOut),
-            color: Animation::new(theme::current().secondary_text),
         }
     }
 
@@ -83,14 +78,6 @@ impl Service for WindowService {
                 if text.is_empty() {
                     text = String::from("紅葉sh");
                 }
-
-                let required_width = match Text::new(&text).size(14.0).width() {
-                    Parent => 14.0,
-                    amane::Size::Fixed(s) => s,
-                } + 1.0;
-                Self::write()
-                    .text_width
-                    .to(required_width.clamp(1.0, 550.0));
                 Self::write().focused_window = text;
             }
         }

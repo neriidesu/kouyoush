@@ -2,7 +2,7 @@ use std::{fs, io, path::PathBuf};
 
 use crate::{
     paths,
-    wallpaper::{Entry, Kind},
+    services::wallpaper::{Entry, Kind},
 };
 
 pub fn wallpapers() -> Vec<Entry> {

@@ -5,7 +5,6 @@ mod popups;
 mod region;
 mod state;
 pub mod tray;
-mod utility;
 pub mod wallpaper_picker;
 
 use amane::{
@@ -15,9 +14,9 @@ use amane::{
 
 use crate::{
     bar,
-    compositor::Compositor,
+    services::compositor::Compositor,
+    services::wallpaper::Wallpaper,
     theme::{self, Theme},
-    wallpaper::Wallpaper,
 };
 
 pub use region::Region;

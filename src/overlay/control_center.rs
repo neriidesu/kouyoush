@@ -1,12 +1,12 @@
 mod audio_buttons;
 pub mod media;
+pub mod notifications;
 pub mod player;
 mod power_menu;
 
 /* TODO
  TODO: Add settings button
  TODO: Weather section
- TODO: Add notifications list
 */
 use amane::{
     Audio, Center, Column, Justify::SpaceBetween, Padding, Rectangle, Row, Service, Size::Parent,
@@ -14,16 +14,21 @@ use amane::{
 };
 
 use crate::{
-    clock::Clock,
     fonts,
     overlay::{
         PanelContainer, PanelView, Region, control_center::audio_buttons::AudioSwitcher,
         state::Overlay,
     },
+    services::clock::Clock,
     theme::Theme,
 };
 
-const MAX_WIDTH: f32 = 438.0;
+const MAX_WIDTH: f32 = power_menu::POWER_BUTTON_SIZE
+    + media::CARD_WIDTH
+    + NOTIFICATION_WIDTH
+    + GAP * 4.0
+    + PADDING.left
+    + PADDING.right;
 const HEIGHT: f32 = 600.0;
 const RADIUS: f32 = 12.0;
 
@@ -41,6 +46,7 @@ const GAP: f32 = 14.0;
 
 const CARD_RADIUS: f32 = 12.0;
 const CARD_PADDING: f32 = 12.0;
+const NOTIFICATION_WIDTH: f32 = 350.0;
 
 pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelView> {
     let progress = overlay.control_center.progress.value();
@@ -85,18 +91,23 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
 
 fn content(overlay: &Overlay, theme: &Theme, width: f32) -> Rectangle {
     let left_col = Column::new(children![
-        power_menu::view(theme),
-        audio_buttons::view(theme)
+        power_menu::view(overlay, theme),
+        audio_buttons::view(overlay, theme),
     ])
     .gap(GAP);
 
-    let row = Row::new(children![left_col, media::view(overlay, theme)]).gap(GAP);
+    let row = Row::new(children![
+        left_col,
+        media::view(overlay, theme),
+        notifications::view(overlay, theme, NOTIFICATION_WIDTH, media::CARD_HEIGHT),
+    ])
+    .gap(GAP);
 
     // TODO: add weather icon
     let splash = Row::new(children![
         Column::new(children![
             Text::new(get_greeting()).color(theme.text).size(24.0),
-            Text::new(&Clock::read().date)
+            Text::new(Clock::read().format_jp_fulldate())
                 .color(theme.secondary_text)
                 .size(10.0),
         ]),
@@ -124,11 +135,13 @@ fn content(overlay: &Overlay, theme: &Theme, width: f32) -> Rectangle {
 fn get_greeting() -> String {
     let clock = Clock::read();
 
-    if clock.hour < 6 {
+    let hour = clock.now.hour();
+
+    if hour < 6 {
         String::from("おやすみ〜")
-    } else if clock.hour < 10 {
+    } else if hour < 10 {
         String::from("おはよう〜")
-    } else if clock.hour < 18 {
+    } else if hour < 18 {
         String::from("こんにちは〜")
     } else {
         String::from("こんばんは〜")
@@ -186,4 +199,24 @@ fn volume(increase: bool) -> String {
     Audio::set_volume(changed as u8);
 
     format!("ok: new volume is {}", changed)
+}
+
+// remembers which control the pointer is on, for hover colors
+pub fn hover(name: String, inside: bool) {
+    let mut overlay = Overlay::write();
+
+    if inside {
+        overlay.hovered = Some(name);
+    } else if overlay.hovered.as_ref() == Some(&name) {
+        overlay.hovered = None;
+    }
+}
+
+pub fn hovered(overlay: &Overlay, name: &str) -> bool {
+    overlay.hovered.as_deref() == Some(name)
+}
+
+// where a hover color fades to: 1 while the pointer is on the control
+pub fn fade_target(overlay: &Overlay, name: &str) -> f32 {
+    if hovered(overlay, name) { 1.0 } else { 0.0 }
 }

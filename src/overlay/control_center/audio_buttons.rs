@@ -1,9 +1,16 @@
-use std::collections::HashMap;
+use std::{collections::HashMap, fmt::format};
 
 use amane::{Animation, Button, Center, Color, Pointer, Rectangle, Service, Text};
 
 use super::{CARD_PADDING, CARD_RADIUS};
-use crate::theme::{self, Theme};
+use crate::{
+    motion::quick,
+    overlay::{
+        Overlay,
+        control_center::{fade_target, hover},
+    },
+    theme::{self, Theme},
+};
 
 const BUTTON_SIZE: f32 = 60.0;
 const BUTTON_GAP: f32 = 8.0;
@@ -12,7 +19,7 @@ const SPEAKER_SINK: &str = "alsa_output.usb-Generic_USB_Audio-00.HiFi__Speaker__
 const HEADPHONE_SINK: &str =
     "alsa_output.usb-Corsair_CORSAIR_VOID_ELITE_Wireless_Gaming_Dongle-00.analog-stereo";
 
-pub fn view(theme: &Theme) -> Rectangle {
+pub fn view(overlay: &Overlay, theme: &Theme) -> Rectangle {
     let card_width = 60.0 + CARD_PADDING * 2.0;
     let card_height = card_width;
 
@@ -22,7 +29,7 @@ pub fn view(theme: &Theme) -> Rectangle {
         String::from("󰓃")
     };
 
-    let button = button(theme, 0, icon, on_click);
+    let button = button(overlay, theme, 0, icon, on_click);
 
     Rectangle::new()
         .width(card_width)
@@ -88,77 +95,29 @@ pub enum SINKTYPE {
 }
 
 fn button<T: Fn(Button) + 'static>(
+    overlay: &Overlay,
     theme: &Theme,
     index: u8,
     icon: String,
     on_click: T,
 ) -> Rectangle {
-    let anim = ButtonAnimation::read();
+    let hover_name = format!("audio_buttons:{index}");
+    let amount = quick::fade(&hover_name, fade_target(overlay, &hover_name));
 
     Rectangle::new()
         .width(BUTTON_SIZE)
         .height(BUTTON_SIZE)
         .radius(8.0)
         .fill(theme.surface_container_highest)
-        .border(2.0, anim.colors[&index].value())
+        .border(2.0, theme::mix(theme.primary, theme.green, amount))
         .align_child(Center, Center)
         .child(
             Text::new(&icon)
                 .size(BUTTON_SIZE - BUTTON_GAP)
                 .tight()
-                .color(anim.icon_colors[&index].value()),
+                .color(theme::mix(theme.text, theme.green, amount)),
         )
         .cursor(Pointer)
         .on_click(on_click)
-        .on_hover(move |inside| button_hover(inside, index))
-}
-
-fn button_hover(inside: bool, index: u8) {
-    let theme = theme::current();
-
-    let mut hover_colors: HashMap<u8, Color> = HashMap::new();
-
-    hover_colors.insert(0, theme.green);
-
-    if inside {
-        if let Some(val) = ButtonAnimation::write().colors.get_mut(&index) {
-            val.to(hover_colors[&index]);
-        };
-        if let Some(val) = ButtonAnimation::write().icon_colors.get_mut(&index) {
-            val.to(hover_colors[&index]);
-        };
-    } else {
-        if let Some(val) = ButtonAnimation::write().colors.get_mut(&index) {
-            val.to(theme.primary);
-        };
-        if let Some(val) = ButtonAnimation::write().icon_colors.get_mut(&index) {
-            val.to(theme.text);
-        };
-    }
-}
-
-struct ButtonAnimation {
-    colors: HashMap<u8, Animation<Color>>,
-    icon_colors: HashMap<u8, Animation<Color>>,
-}
-
-impl Service for ButtonAnimation {
-    fn new() -> Self {
-        let theme = theme::current();
-
-        let mut m: HashMap<u8, Animation<Color>> = HashMap::new();
-        let mut i: HashMap<u8, Animation<Color>> = HashMap::new();
-
-        for u in 0..=1 {
-            m.insert(u, Animation::new(theme.primary));
-            i.insert(u, Animation::new(theme.text));
-        }
-
-        Self {
-            colors: m,
-            icon_colors: i,
-        }
-    }
-
-    fn listen() {}
+        .on_hover(move |inside| hover(hover_name.clone(), inside))
 }

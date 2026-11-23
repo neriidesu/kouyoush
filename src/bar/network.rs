@@ -1,6 +1,6 @@
 use amane::{Center, Network, Row, Service, Size::Parent, Text, Widget};
 
-use crate::theme::Theme;
+use crate::{fonts, theme::Theme};
 
 pub fn view(theme: &Theme) -> Row {
     let network = Network::read();
@@ -18,8 +18,10 @@ pub fn view(theme: &Theme) -> Row {
         amane::Link::Other => (String::from("󰖩"), String::from("connected"), theme.purple),
     };
 
-    items.push(Box::new(Text::new(icon).color(color).size(14.0)));
-    items.push(Box::new(Text::new(text).color(theme.text).size(14.0)));
+    items.push(Box::new(Text::new(icon).color(color).size(fonts::SIZE)));
+    items.push(Box::new(
+        Text::new(text).color(theme.text).size(fonts::SIZE),
+    ));
 
     Row::new(items).height(Parent).align(Center).gap(8.0)
 }

@@ -1,5 +1,3 @@
-/* Taken from Sachin-Bhat/kaijitsu */
-
 use std::cell::RefCell;
 use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};

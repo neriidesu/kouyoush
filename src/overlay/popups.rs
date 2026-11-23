@@ -10,8 +10,8 @@ use amane::{
 use crate::{
     overlay::{
         Overlay, PanelContainer, PanelView, Region,
+        control_center::notifications::{self, CardStyle},
         panel::Panel,
-        utility::notifications::{self, CardStyle},
     },
     theme::Theme,
 };
@@ -63,6 +63,7 @@ const POPUP_CARD: CardStyle = CardStyle {
     bell_size: 23.0,
     text_gap: 3.0,
     summary_size: 14.0,
+    has_border: false,
     close_size: 25.0,
     close_inset: 10.0,
     close_glyph_size: 14.0,
@@ -190,7 +191,7 @@ impl Popups {
         let wanted = !self.list.is_empty(); // && !overlay.utility.shown;
 
         if wanted && !self.panel.shown {
-            self.panel.show(String::from("ALL"));
+            self.panel.show(&String::from("ALL"));
         } else if !wanted && self.panel.shown {
             self.panel.hide();
         }

@@ -7,6 +7,7 @@ use amane::{
 };
 
 use crate::{
+    fonts,
     overlay::{Overlay, PanelContainer, PanelView, Region},
     theme::{self, Theme},
     tray::{MenuEntry, MenuKind, Tray},
@@ -55,11 +56,8 @@ pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelVie
     if item.menu().is_empty() {
         return None;
     }
-    let mut rows: Vec<Box<dyn Widget>> = Vec::new();
 
-    add_entries(theme, id, item.menu(), 0, &mut rows);
-
-    let height = MAX_HEIGHT.min(BASE_HEIGHT + ((ROW_HEIGHT + 4.0) * rows.len() as f32));
+    let height = MAX_HEIGHT.min(BASE_HEIGHT + calculate_height(item.menu()));
 
     let hidden = -(height + HIDDEN_MARGIN);
 
@@ -163,6 +161,19 @@ fn add_entries(
     }
 }
 
+fn calculate_height(entries: &[MenuEntry]) -> f32 {
+    let mut height = 20.0;
+
+    for entry in entries {
+        if entry.kind() == MenuKind::Separator {
+            height += 1.0 + 4.0;
+        } else {
+            height += ROW_HEIGHT + 4.0;
+        }
+    }
+    height
+}
+
 fn row(theme: &Theme, id: u32, entry: &MenuEntry, depth: usize) -> Rectangle {
     if entry.kind() == MenuKind::Separator {
         return separator(Parent, theme::alpha(&theme.primary, 0.5));
@@ -197,7 +208,7 @@ fn row(theme: &Theme, id: u32, entry: &MenuEntry, depth: usize) -> Rectangle {
 }
 
 fn item(theme: &Theme, name: &str, state: &str) -> Rectangle {
-    let name = Text::new(name).size(14.0).color(theme.text);
+    let name = Text::new(name).size(fonts::SIZE).color(theme.text);
     let state = Text::new(state).size(12.0).color(theme.text);
 
     let line = Row::new(children![name, state])

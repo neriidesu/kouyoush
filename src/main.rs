@@ -1,14 +1,12 @@
-mod art;
 mod bar;
-mod clock;
-mod compositor;
+
 mod fonts;
-mod media_extended;
+mod motion;
 mod overlay;
 mod paths;
+mod services;
 mod theme;
 mod tray;
-mod wallpaper;
 mod widgets;
 
 use amane::App;
@@ -22,5 +20,6 @@ fn main() {
         .ipc("wallpaper", overlay::wallpaper_picker::ipc)
         .ipc("media", overlay::control_center::media::ipc)
         .ipc("control", overlay::control_center::ipc)
+        .ipc("reload", theme::reload)
         .run();
 }

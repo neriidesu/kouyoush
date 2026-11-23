@@ -5,7 +5,10 @@ use amane::{
     Size::Parent, Start, Text, Widget, Workspace, Workspaces,
 };
 
-use crate::theme::{self, Theme};
+use crate::{
+    motion::{self, quick},
+    theme::{self, Theme},
+};
 
 const SLOT: f32 = 14.0;
 const SLOT_GAP: f32 = 2.0;
@@ -69,8 +72,20 @@ fn slot(workspace: &Workspace, theme: &Theme) -> Rectangle {
             .justify(Center),
         );
 
+    let wanted_width = if workspace.focused() || workspace.urgent() {
+        SLOT * 2.5
+    } else if workspace.active() {
+        SLOT * 2.0
+    } else {
+        SLOT
+    };
+
     Rectangle::new()
-        .width(anim.widths[&workspace.index()].value())
+        .width(quick::follow(
+            &format!("bar:workspaces:{}", workspace.id()),
+            wanted_width,
+            motion::FAST_SPATIAL,
+        ))
         .height(SLOT)
         .cursor(Pointer)
         .on_click(move |_| Workspaces::focus(id))
@@ -79,7 +94,6 @@ fn slot(workspace: &Workspace, theme: &Theme) -> Rectangle {
 }
 
 struct SlotAnimation {
-    widths: HashMap<u32, Animation>,
     colors: HashMap<u32, Animation<Color>>,
 }
 
@@ -87,18 +101,13 @@ impl Service for SlotAnimation {
     fn new() -> Self {
         let theme = theme::current();
 
-        let mut w = HashMap::new();
         let mut c = HashMap::new();
 
         for u in 1..=MAX_WORKSPACES + 1 {
-            w.insert(u, Animation::new(SLOT));
             c.insert(u, Animation::new(theme.secondary_text));
         }
 
-        Self {
-            widths: w,
-            colors: c,
-        }
+        Self { colors: c }
     }
 
     fn interval() -> Duration {
@@ -113,23 +122,14 @@ impl Service for SlotAnimation {
                     val.to(theme.status_err);
                 };
             } else if workspace.focused() {
-                if let Some(val) = anims.widths.get_mut(&workspace.index()) {
-                    val.to(SLOT * 2.5);
-                };
                 if let Some(val) = anims.colors.get_mut(&workspace.index()) {
                     val.to(theme.primary);
                 };
             } else if workspace.active() {
-                if let Some(val) = anims.widths.get_mut(&workspace.index()) {
-                    val.to(SLOT * 2.0);
-                };
                 if let Some(val) = anims.colors.get_mut(&workspace.index()) {
                     val.to(theme.text);
                 };
             } else {
-                if let Some(val) = anims.widths.get_mut(&workspace.index()) {
-                    val.to(SLOT);
-                };
                 if let Some(val) = anims.colors.get_mut(&workspace.index()) {
                     val.to(theme.secondary_text);
                 };

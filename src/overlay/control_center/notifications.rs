@@ -10,10 +10,12 @@ use amane::{
     children,
 };
 
-use crate::clock::Clock;
-use crate::fonts;
+use crate::motion::{FAST_SPATIAL, quick};
 use crate::overlay::Overlay;
-use crate::theme::Theme;
+use crate::overlay::control_center::{CARD_PADDING, CARD_RADIUS, fade_target, hover};
+use crate::services::clock::Clock;
+use crate::theme::{Theme, mix};
+use crate::{fonts, theme};
 
 const LIST: &str = "notifications";
 
@@ -40,6 +42,8 @@ pub struct CardStyle {
 
     pub text_gap: f32,
     pub summary_size: f32,
+
+    pub has_border: bool,
 
     pub close_size: f32,
     pub close_inset: f32,
@@ -69,6 +73,7 @@ const LIST_CARD: CardStyle = CardStyle {
     bell_size: 17.0,
     text_gap: 2.0,
     summary_size: 13.0,
+    has_border: true,
     close_size: 15.0,
     close_inset: 12.0,
     close_glyph_size: 15.0,
@@ -84,133 +89,141 @@ const ACTIONS_GAP: f32 = 8.0;
 const BELL_ICON: &str = "󰂚";
 const CLOSE_ICON: &str = "󰅖";
 
-// pub fn view(overlay: &Overlay, theme: &Theme, width: f32, height: f32) -> Column {
-//     let notifications = Notifications::read();
+pub fn view(overlay: &Overlay, theme: &Theme, width: f32, height: f32) -> Rectangle {
+    let notifications = Notifications::read();
 
-//     let list_height = height - TITLE_HEIGHT - GAP;
+    let list_height = height - TITLE_HEIGHT - GAP;
+    let inner_width = width - CARD_PADDING * 2.0;
+    Rectangle::new()
+        .width(width)
+        .height(height)
+        .child(
+            Column::new(children![
+                title_row(overlay, theme, &notifications, inner_width),
+                list(overlay, theme, &notifications, inner_width, list_height),
+            ])
+            .gap(GAP),
+        )
+        .fill(theme.surface)
+        .radius(CARD_RADIUS)
+        .padding(CARD_PADDING)
+}
 
-//     Column::new(children![
-//         title_row(overlay, theme, &notifications, width),
-//         list(overlay, theme, &notifications, width, list_height),
-//     ])
-//     .gap(GAP)
-// }
+fn title_row(overlay: &Overlay, theme: &Theme, notifications: &Notifications, width: f32) -> Row {
+    let title = Text::new("Notifications")
+        .size(15.0)
+        .font(fonts::BODY)
+        .weight(Weight::SemiBold)
+        .color(theme.text);
 
-// fn title_row(overlay: &Overlay, theme: &Theme, notifications: &Notifications, width: f32) -> Row {
-//     let title = Text::new("Notifications")
-//         .size(15.0)
-//         .font(fonts::BODY)
-//         .weight(Weight::SemiBold)
-//         .color(theme.text);
+    let mut parts: Vec<Box<dyn Widget>> = vec![Box::new(title)];
 
-//     let mut parts: Vec<Box<dyn Widget>> = vec![Box::new(title)];
+    if !notifications.list().is_empty() {
+        let hover_name = String::from("notifications:clear");
 
-//     if !notifications.list().is_empty() {
-//         let hover_name = String::from("notifications:clear");
+        let amount = quick::fade(&hover_name, fade_target(overlay, &hover_name));
 
-//         let amount = motion::fade(&hover_name, fade_target(overlay, &hover_name));
+        let clear = Text::new("Clear all")
+            .size(11.0)
+            .font(fonts::BODY)
+            .color(mix(theme.secondary_text, theme.status_err, amount));
 
-//         let clear = Text::new("Clear all")
-//             .size(11.0)
-//             .font(fonts::BODY)
-//             .color(theme::mix(theme.muted_text, theme.danger, amount));
+        let clear = Rectangle::new()
+            .width(size_of(&clear))
+            .height(TITLE_HEIGHT)
+            .align_child(Start, Center)
+            .cursor(Pointer)
+            .on_hover(move |inside| hover(hover_name.clone(), inside))
+            .on_click(|_| Notifications::clear())
+            .child(clear);
 
-//         let clear = Rectangle::new()
-//             .width(size_of(&clear))
-//             .height(TITLE_HEIGHT)
-//             .align_child(Start, Center)
-//             .cursor(Pointer)
-//             .on_hover(move |inside| hover(hover_name.clone(), inside))
-//             .on_click(|_| Notifications::clear())
-//             .child(clear);
+        parts.push(Box::new(clear));
+    }
 
-//         parts.push(Box::new(clear));
-//     }
-
-//     Row::new(parts)
-//         .width(width)
-//         .height(TITLE_HEIGHT)
-//         .justify(SpaceBetween)
-//         .align(Center)
-// }
+    Row::new(parts)
+        .width(width)
+        .height(TITLE_HEIGHT)
+        .justify(SpaceBetween)
+        .align(Center)
+}
 
 // newest on top
-// fn list(
-//     overlay: &Overlay,
-//     theme: &Theme,
-//     notifications: &Notifications,
-//     width: f32,
-//     height: f32,
-// ) -> Rectangle {
-//     let area = Rectangle::new().width(width).height(height);
+fn list(
+    overlay: &Overlay,
+    theme: &Theme,
+    notifications: &Notifications,
+    width: f32,
+    height: f32,
+) -> Rectangle {
+    let area = Rectangle::new().width(width).height(height);
 
-//     if notifications.list().is_empty() {
-//         let empty = Text::new("No notifications")
-//             .size(13.0)
-//             .font(fonts::BODY)
-//             .color(theme.muted_text);
+    if notifications.list().is_empty() {
+        let empty = Text::new("No notifications")
+            .size(13.0)
+            .font(fonts::BODY)
+            .color(theme.secondary_text);
 
-//         return area.align_child(Center, Center).child(empty);
-//     }
+        return area.align_child(Center, Center).child(empty);
+    }
 
-//     let mut cards: Vec<Box<dyn Widget>> = Vec::new();
-//     let mut total = 0.0;
+    let mut cards: Vec<Box<dyn Widget>> = Vec::new();
+    let mut total = 0.0;
 
-//     // how much of the cards above is still open, so a gap closes along with the card before it
-//     let mut open_above: f32 = 0.0;
+    // how much of the cards above is still open, so a gap closes along with the card before it
+    let mut open_above: f32 = 0.0;
 
-//     for notification in notifications.list().iter().rev() {
-//         let id = notification.id();
+    for notification in notifications.list().iter().rev() {
+        let id = notification.id();
 
-//         let (card, card_height) = card(overlay, theme, notification, width, &LIST_CARD);
+        let (card, card_height) = card(overlay, theme, notification, width, &LIST_CARD);
 
-//         let leaving = overlay.dismissing.contains(&id);
+        let leaving = overlay.dismissing.contains(&id);
 
-//         let opacity = motion::fade(
-//             &format!("notification:{id}:opacity"),
-//             if leaving { 0.0 } else { 1.0 },
-//         );
+        let opacity = quick::fade(
+            &format!("notification:{id}:opacity"),
+            if leaving { 0.0 } else { 1.0 },
+        );
 
-//         // the space only starts closing once the card has faded out
-//         let faded = leaving && opacity == 0.0;
+        // the space only starts closing once the card has faded out
+        let faded = leaving && opacity == 0.0;
 
-//         let open_target = if faded { 0.0 } else { 1.0 };
+        let open_target = if faded { 0.0 } else { 1.0 };
 
-//         let open = motion::follow(
-//             &format!("notification:{id}:open"),
-//             open_target,
-//             FAST_SPATIAL,
-//         );
+        let open = quick::follow(
+            &format!("notification:{id}:open"),
+            open_target,
+            FAST_SPATIAL,
+        );
 
-//         let gap = GAP * open_above.min(1.0);
+        let gap = GAP * open_above.min(1.0);
 
-//         let slot_height = (gap + card_height) * open;
+        let slot_height = (gap + card_height) * open;
 
-//         let slot = Rectangle::new().width(width).height(slot_height);
+        let slot = Rectangle::new().width(width).height(slot_height);
 
-//         // a faded card leaves only its space behind, so its buttons can't be hit while it closes
-//         if faded {
-//             cards.push(Box::new(slot));
-//         } else {
-//             let padding = Padding {
-//                 top: gap,
-//                 right: 0.0,
-//                 bottom: 0.0,
-//                 left: 0.0,
-//             };
+        // a faded card leaves only its space behind, so its buttons can't be hit while it closes
+        if faded {
+            cards.push(Box::new(slot));
+        } else {
+            let padding = Padding {
+                top: gap,
+                right: 0.0,
+                bottom: 0.0,
+                left: 0.0,
+            };
 
-//             cards.push(Box::new(slot.padding(padding).opacity(opacity).child(card)));
-//         }
+            cards.push(Box::new(slot.padding(padding).opacity(opacity).child(card)));
+        }
 
-//         total += slot_height;
+        total += slot_height;
 
-//         open_above += open;
-//     }
+        open_above += open;
+    }
 
-//     let column = Column::new(cards).width(width).height(total);
+    let column = Column::new(cards).width(width).height(total);
 
-//     area.child(ScrollArea::new(LIST, column))
-// }
+    area.child(ScrollArea::new(LIST, column))
+}
 
 // the icon beside the text, the buttons under both, and a close button in the corner
 pub fn card(
@@ -264,6 +277,12 @@ pub fn card(
         .padding(padding)
         .align_child(Start, Center)
         .child(Column::new(rows).height(inner_height).gap(ACTIONS_GAP));
+
+    let body = if style.has_border {
+        body.border(1.0, theme.primary)
+    } else {
+        body
+    };
 
     let mut layers: Vec<Box<dyn Widget>> = vec![Box::new(body)];
 
@@ -501,6 +520,7 @@ fn actions(
         let key = String::from(action.key());
 
         let hover_name = format!("notification:{id}:{key}");
+        let amount = quick::fade(&hover_name, fade_target(overlay, &hover_name));
 
         let label = Text::new(action.label())
             .size(10.0)
@@ -512,10 +532,14 @@ fn actions(
             .width(size_of(&label) + BUTTON_PADDING * 2.0)
             .height(BUTTON_HEIGHT)
             .radius(8.0)
-            .fill(theme.surface_container_highest)
+            .fill(theme::mix(
+                theme.surface_container_highest,
+                theme.on_primary,
+                amount,
+            ))
             .align_child(Center, Center)
             .cursor(Pointer)
-            // .on_hover(move |inside| hover(hover_name.clone(), inside))
+            .on_hover(move |inside| hover(hover_name.clone(), inside))
             .on_click(move |_| Notifications::invoke(id, &key))
             .child(label);
 
@@ -546,17 +570,17 @@ fn close_button(
 ) -> Rectangle {
     let hover_name = format!("notification:{id}:close");
 
-    // let amount = motion::fade(&hover_name, fade_target(overlay, &hover_name));
+    let amount = quick::fade(&hover_name, fade_target(overlay, &hover_name));
 
     let glyph = Text::new(CLOSE_ICON)
         .size(style.close_glyph_size)
         .font(fonts::NERD)
         .tight()
-        .color(theme.status_err);
+        .color(theme::mix(theme.secondary_text, theme.status_err, amount));
 
     // a popup's button also lights up behind the glyph
     let backdrop = if style.popup {
-        theme.on_primary
+        theme::alpha(&theme::mix(theme.on_primary, theme.status_err, amount), 0.5)
     } else {
         Color::TRANSPARENT
     };
@@ -574,7 +598,7 @@ fn close_button(
         .fill(backdrop)
         .align_child(Center, Center)
         .cursor(Pointer)
-        // .on_hover(move |inside| hover(hover_name.clone(), inside))
+        .on_hover(move |inside| hover(hover_name.clone(), inside))
         .on_click(move |_| close(id))
         .child(glyph)
 }
