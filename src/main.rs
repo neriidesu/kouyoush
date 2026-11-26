@@ -5,6 +5,7 @@ mod motion;
 mod overlay;
 mod paths;
 mod services;
+mod settings;
 mod theme;
 mod tray;
 mod widgets;

@@ -13,6 +13,9 @@ pub enum Kind {
     Neko,
 
     Equation,
+
+    // open settings
+    Settings,
 }
 
 pub struct Entry {
@@ -79,7 +82,10 @@ fn apps(search: &str) -> Vec<Entry> {
 }
 
 fn commands(search: &str) -> Vec<Entry> {
-    let all = [("Neko", "\u{f0493}", "command_neko", Kind::Neko)];
+    let all = [
+        ("Neko", "\u{eeed}", "command_neko", Kind::Neko),
+        ("Settings", "\u{f0493}", "command_settings", Kind::Settings),
+    ];
 
     let mut found = Vec::new();
 
@@ -135,7 +141,6 @@ pub fn neko() {
 
     let id: String = (&json["images"][0]["id"]).to_string();
 
-    // TODO: set browser in config
     amane::spawn(&format!("zen-browser https://nekos.moe/image/{id}"));
 }
 

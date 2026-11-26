@@ -5,7 +5,6 @@ pub mod player;
 mod power_menu;
 
 /* TODO
- TODO: Add settings button
  TODO: Weather section
 */
 use amane::{
@@ -15,11 +14,11 @@ use amane::{
 
 use crate::{
     fonts,
-    overlay::{
-        PanelContainer, PanelView, Region, control_center::audio_buttons::AudioSwitcher,
-        state::Overlay,
+    overlay::{PanelContainer, PanelView, Region, state::Overlay},
+    services::{
+        audio::{self, AudioSwitcher},
+        clock::Clock,
     },
-    services::clock::Clock,
     theme::Theme,
 };
 
@@ -162,11 +161,11 @@ pub fn ipc(arguments: &[String]) -> String {
         },
         "sink" => match second {
             "speaker" => {
-                AudioSwitcher::to(audio_buttons::SINKTYPE::Speaker);
+                AudioSwitcher::to(audio::SINKTYPE::Speaker);
                 String::new()
             }
             "headphones" => {
-                AudioSwitcher::to(audio_buttons::SINKTYPE::Headphones);
+                AudioSwitcher::to(audio::SINKTYPE::Headphones);
                 String::new()
             }
             _ => help(),

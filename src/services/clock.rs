@@ -36,8 +36,6 @@ impl Service for Clock {
             self.ticks = 0;
         }
 
-        let hour: u8 = amane::output("date +%H").parse().unwrap_or(0);
-
         let now = OffsetDateTime::now_local().unwrap();
 
         let timezone = amane::output("date +%Z");

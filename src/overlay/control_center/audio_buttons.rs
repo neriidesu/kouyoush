@@ -1,6 +1,4 @@
-use std::{collections::HashMap, fmt::format};
-
-use amane::{Animation, Button, Center, Color, Pointer, Rectangle, Service, Text};
+use amane::{Button, Center, Pointer, Rectangle, Service, Text};
 
 use super::{CARD_PADDING, CARD_RADIUS};
 use crate::{
@@ -9,15 +7,16 @@ use crate::{
         Overlay,
         control_center::{fade_target, hover},
     },
+    services::audio::AudioSwitcher,
+    settings::{
+        self,
+        state::{Page, Settings},
+    },
     theme::{self, Theme},
 };
 
 const BUTTON_SIZE: f32 = 60.0;
 const BUTTON_GAP: f32 = 8.0;
-
-const SPEAKER_SINK: &str = "alsa_output.usb-Generic_USB_Audio-00.HiFi__Speaker__sink";
-const HEADPHONE_SINK: &str =
-    "alsa_output.usb-Corsair_CORSAIR_VOID_ELITE_Wireless_Gaming_Dongle-00.analog-stereo";
 
 pub fn view(overlay: &Overlay, theme: &Theme) -> Rectangle {
     let card_width = 60.0 + CARD_PADDING * 2.0;
@@ -42,56 +41,6 @@ pub fn view(overlay: &Overlay, theme: &Theme) -> Rectangle {
 
 fn on_click(_: Button) {
     AudioSwitcher::toggle();
-}
-
-pub struct AudioSwitcher {
-    is_speaker: bool,
-}
-
-impl Service for AudioSwitcher {
-    fn new() -> Self {
-        let o = amane::output("pactl get-default-sink");
-
-        Self {
-            is_speaker: &o == SPEAKER_SINK,
-        }
-    }
-
-    fn listen() {}
-}
-
-impl AudioSwitcher {
-    pub fn toggle() {
-        if Self::read().is_speaker {
-            Self::to(SINKTYPE::Headphones);
-        } else {
-            Self::to(SINKTYPE::Speaker);
-        }
-    }
-
-    pub fn to(sink: SINKTYPE) {
-        match sink {
-            SINKTYPE::Speaker => {
-                amane::spawn(&format!("pactl set-default-sink {SPEAKER_SINK}"));
-                amane::spawn(&format!("pactl set-sink-mute {SPEAKER_SINK} 0"));
-                amane::spawn(&format!("pactl set-sink-mute {HEADPHONE_SINK} 1"));
-
-                Self::write().is_speaker = true;
-            }
-            SINKTYPE::Headphones => {
-                amane::spawn(&format!("pactl set-default-sink {HEADPHONE_SINK}"));
-                amane::spawn(&format!("pactl set-sink-mute {HEADPHONE_SINK} 0"));
-                amane::spawn(&format!("pactl set-sink-mute {SPEAKER_SINK} 1"));
-
-                Self::write().is_speaker = false;
-            }
-        }
-    }
-}
-
-pub enum SINKTYPE {
-    Speaker,
-    Headphones,
 }
 
 fn button<T: Fn(Button) + 'static>(

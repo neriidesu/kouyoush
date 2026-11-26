@@ -1,16 +1,21 @@
 use std::{fs, io, path::PathBuf};
 
+use amane::Service;
+
 use crate::{
     paths,
     services::wallpaper::{Entry, Kind},
+    settings::state::{Page, Settings},
 };
 
 pub fn wallpapers() -> Vec<Entry> {
     let mut found = Vec::new();
-
+    let settings = Settings::read();
     // parent dir to walk
-    let wallpaper_path = paths::home_dir().join(PathBuf::from("Pictures/Wallpapers"));
-    let animated_subpath_name = "we";
+    let wallpaper_path = paths::home_dir().join(PathBuf::from(
+        settings.get(&Page::Wallpaper, "path_from_home"),
+    ));
+    let animated_subpath_name = settings.get(&Page::Wallpaper, "animated_subpath");
 
     match read_dir(&wallpaper_path, animated_subpath_name) {
         Ok(entries) => found = entries,

@@ -57,6 +57,7 @@ pub fn view(bar: &Bar, theme: &Theme) -> Rectangle {
     }
     .clamp(50.0, 325.0)
         + COVER_ART_SIZE
+        + 16.0
         + PADDING * 2.0
         + GAP * 2.0;
 

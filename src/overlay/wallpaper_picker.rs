@@ -10,6 +10,7 @@ use crate::{
         wallpaper_picker::{card::Place, state::Picker},
     },
     services::wallpaper::{Wallpaper, choose},
+    settings::state::Settings,
     theme::Theme,
 };
 
@@ -175,11 +176,14 @@ pub fn key_pressed(key: Key) {
 }
 
 fn show(overlay: &mut Overlay) {
+    let settings = Settings::read();
+    let monitor = settings.get(&crate::settings::state::Page::Launcher, "monitor");
+
     overlay.control_center.hide();
     overlay.launcher.hide();
     overlay.tray.hide();
 
-    overlay.wallpaper_picker.show(&String::from("DP-2")); //TODO: Add default window to settings
+    overlay.wallpaper_picker.show(&monitor.to_string());
 
     let wallpaper = Wallpaper::read();
 

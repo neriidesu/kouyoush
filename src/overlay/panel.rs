@@ -1,4 +1,6 @@
-use amane::Animation;
+use amane::{Animation, Service};
+
+use crate::services::compositor::Compositor;
 
 pub struct Panel {
     pub monitors: Option<Vec<String>>,
@@ -25,11 +27,8 @@ impl Panel {
     }
 
     pub fn show(&mut self, monitor: &String) {
-        let all_monitors: Vec<String> = vec![String::from("DP-2"), String::from("DP-3")];
-        // TODO: set in settings or dynamically?
-
         if monitor == "ALL" {
-            self.monitors = Some(all_monitors);
+            self.monitors = Some(Compositor::read().monitors.clone());
         } else {
             self.monitors = Some(vec![monitor.clone()]);
         }

@@ -16,6 +16,7 @@ use crate::{
         Overlay, PanelContainer, PanelView, Region,
         launcher::results::{Entry, Kind},
     },
+    settings::{self, open, state::Settings},
     theme::{self, Theme},
 };
 
@@ -377,10 +378,13 @@ pub fn ipc(arguments: &[String]) -> String {
 }
 
 fn show(overlay: &mut Overlay) {
+    let settings = Settings::read();
+    let monitor = settings.get(&settings::state::Page::Launcher, "monitor");
+
     overlay.control_center.hide();
     overlay.wallpaper_picker.hide();
     overlay.tray.hide();
-    overlay.launcher.show(&String::from("DP-2")); //TODO: Add default window to settings
+    overlay.launcher.show(&monitor.to_string());
     reset_list(overlay);
 }
 
@@ -525,5 +529,15 @@ fn launch_selected() {
         }
 
         Kind::Equation => {}
+
+        Kind::Settings => {
+            open();
+
+            overlay.query.clear();
+
+            TextInput::set_text(INPUT, "");
+
+            overlay.launcher.hide();
+        }
     }
 }
