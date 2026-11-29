@@ -13,7 +13,6 @@ use crate::paths::config_dir;
 
 #[derive(Clone)]
 pub struct Theme {
-    pub light: bool,
     pub background: Color,
     pub surface: Color,                   // md3 surface container
     pub surface_container_highest: Color, //md3 surface container highest
@@ -76,7 +75,6 @@ pub fn current() -> Theme {
 
 fn fixed(scheme: &Scheme) -> Theme {
     Theme {
-        light: false,
         background: scheme.background,
         surface: scheme.surface,
         surface_container_highest: scheme.surface_container_highest,

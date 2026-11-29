@@ -3,6 +3,7 @@ mod media;
 mod network;
 mod state;
 mod tray;
+mod weather;
 mod window;
 mod workspaces;
 
@@ -108,6 +109,7 @@ fn center(monitor: &Monitor, theme: &Theme, width: f32) -> Row {
 fn right(theme: &Theme, width: f32) -> Row {
     let mut items: Vec<Box<dyn Widget>> = Vec::new();
     items.push(Box::new(separator(theme, -1)));
+    items.push(Box::new(weather::view(theme)));
     items.push(Box::new(separator(theme, 0)));
     items.push(Box::new(network::view(theme)));
     items.push(Box::new(separator(theme, 0)));

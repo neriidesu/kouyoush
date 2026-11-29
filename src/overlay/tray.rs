@@ -1,16 +1,14 @@
 use amane::{
-    Center, Color, Column,
-    Justify::SpaceBetween,
-    Padding, Pointer, Rectangle, Row, ScrollArea, Service,
-    Size::{self, Parent},
-    Text, Widget, children,
+    Center, Column, Justify::SpaceBetween, Padding, Pointer, Rectangle, Row, ScrollArea, Service,
+    Size::Parent, Text, Widget, children,
 };
 
 use crate::{
     fonts,
     overlay::{Overlay, PanelContainer, PanelView, Region},
-    theme::{self, Theme},
+    theme::Theme,
     tray::{MenuEntry, MenuKind, Tray},
+    widgets::separator::separator,
 };
 
 const MAX_WIDTH: f32 = 300.0;
@@ -30,9 +28,6 @@ const PADDING: Padding = Padding {
 };
 
 const GAP: f32 = 14.0;
-
-const CARD_RADIUS: f32 = 12.0;
-const CARD_PADDING: f32 = 12.0;
 
 const ROW_HEIGHT: f32 = 36.0;
 const BASE_HEIGHT: f32 = GAP * 3.0 + 18.0;
@@ -120,7 +115,12 @@ fn content(overlay: &Overlay, theme: &Theme, width: f32, height: f32) -> Rectang
 
     let list = ScrollArea::new("tray", Column::new(rows).width(Parent).gap(4.0));
 
-    let col = Column::new(children![header, separator(Parent, theme.primary), list]).gap(GAP);
+    let col = Column::new(children![
+        header,
+        separator(false).fill(theme.primary),
+        list
+    ])
+    .gap(GAP);
 
     Rectangle::new()
         .width(width)
@@ -140,10 +140,6 @@ fn empty(theme: &Theme, width: f32) -> Rectangle {
         .padding(PADDING)
         .radius_bottom_right(RADIUS)
         .child(Text::new("Nothing to show...").color(theme.text))
-}
-
-fn separator(width: Size, color: Color) -> Rectangle {
-    Rectangle::new().width(width).height(1.0).fill(color)
 }
 
 // a submenu is shown right under its entry, one step in
@@ -176,7 +172,7 @@ fn calculate_height(entries: &[MenuEntry]) -> f32 {
 
 fn row(theme: &Theme, id: u32, entry: &MenuEntry, depth: usize) -> Rectangle {
     if entry.kind() == MenuKind::Separator {
-        return separator(Parent, theme::alpha(&theme.primary, 0.5));
+        return separator(false).fill(theme.primary);
     }
 
     let label = format!("{}{}", "  ".repeat(depth), entry.label());

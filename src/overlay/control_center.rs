@@ -3,10 +3,8 @@ pub mod media;
 pub mod notifications;
 pub mod player;
 mod power_menu;
+mod weather;
 
-/* TODO
- TODO: Weather section
-*/
 use amane::{
     Audio, Center, Column, Justify::SpaceBetween, Padding, Rectangle, Row, Service, Size::Parent,
     Text, children,
@@ -25,7 +23,8 @@ use crate::{
 const MAX_WIDTH: f32 = power_menu::POWER_BUTTON_SIZE
     + media::CARD_WIDTH
     + NOTIFICATION_WIDTH
-    + GAP * 4.0
+    + WEATHER_WIDTH
+    + GAP * 5.0
     + PADDING.left
     + PADDING.right;
 const HEIGHT: f32 = 600.0;
@@ -45,7 +44,8 @@ const GAP: f32 = 14.0;
 
 const CARD_RADIUS: f32 = 12.0;
 const CARD_PADDING: f32 = 12.0;
-const NOTIFICATION_WIDTH: f32 = 350.0;
+const NOTIFICATION_WIDTH: f32 = 350.0 + GAP + power_menu::POWER_BUTTON_SIZE;
+const WEATHER_WIDTH: f32 = 350.0;
 
 pub fn view(overlay: &Overlay, theme: &Theme, screen: Region) -> Option<PanelView> {
     let progress = overlay.control_center.progress.value();
@@ -97,12 +97,12 @@ fn content(overlay: &Overlay, theme: &Theme, width: f32) -> Rectangle {
 
     let row = Row::new(children![
         left_col,
+        weather::view(theme, WEATHER_WIDTH, media::CARD_HEIGHT),
         media::view(overlay, theme),
         notifications::view(overlay, theme, NOTIFICATION_WIDTH, media::CARD_HEIGHT),
     ])
     .gap(GAP);
 
-    // TODO: add weather icon
     let splash = Row::new(children![
         Column::new(children![
             Text::new(get_greeting()).color(theme.text).size(24.0),

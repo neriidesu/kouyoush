@@ -11,27 +11,15 @@ pub mod state;
 mod switch;
 
 use amane::{
-    Center, Color, Column, End, Justify::SpaceBetween, Key, Padding, Pointer, Rectangle, Row,
-    ScrollArea, Service, Size::Parent, Stack, Start, Text, Weight, Widget, Window, children,
-    close_window, window_size,
+    Center, Color, Column, End, Justify::SpaceBetween, Key, Pointer, Rectangle, Row, ScrollArea,
+    Service, Size::Parent, Stack, Text, Weight, Widget, Window, children,
 };
 
 use crate::{
     fonts,
-    motion::quick,
     settings::state::{Page, Settings},
     theme::{self, Theme, alpha},
 };
-
-const PADDING: Padding = Padding {
-    top: 18.0,
-    right: 18.0,
-    bottom: 18.0,
-    left: 18.0,
-};
-
-const TAB_SIZE: (f32, f32) = (120.0, 40.0);
-const GAP: f32 = 18.0;
 
 // what open_window and close_window know this window by
 const NAME: &str = "settings";
@@ -367,16 +355,6 @@ fn key_pressed(key: Key) {
     drop(shown);
 
     close();
-}
-
-fn separator(is_vertical: bool, color: Color) -> Rectangle {
-    let rect = if is_vertical {
-        Rectangle::new().width(1.0).height(Parent)
-    } else {
-        Rectangle::new().width(Parent).height(1.0)
-    };
-
-    rect.fill(color)
 }
 
 // where a hover color fades to: 1 while the pointer is on the control

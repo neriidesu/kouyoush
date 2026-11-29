@@ -8,10 +8,6 @@ use crate::{
         control_center::{fade_target, hover},
     },
     services::audio::AudioSwitcher,
-    settings::{
-        self,
-        state::{Page, Settings},
-    },
     theme::{self, Theme},
 };
 

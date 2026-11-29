@@ -275,9 +275,10 @@ fn defaults() -> Vec<Category> {
     });
 
     let mut weather = HashMap::new();
-    weather.insert(String::from("place"), String::from(""));
     weather.insert(String::from("latitude"), String::from(""));
     weather.insert(String::from("longitude"), String::from(""));
+    weather.insert(String::from("unit"), String::from(""));
+    weather.insert(String::from("minutes"), String::from(""));
     v.push(Category {
         page: Page::Weather,
         values: weather,

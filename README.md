@@ -9,11 +9,30 @@
 </div>
 
 > [!NOTE]
-> this shell is work in progress, and while it aims to be the successor for [*nerii-shell*](https://github.com/neriidesu/nerii-shell) it is not near that yet, partly due to amane being in early development
+> this shell does not work with the base version of amane as of november 2026, due to using features not implemented on the main branch. Notably, it uses AstroJr0's tray implementation as well as external crates.
 
 ---
 
 ## What is it?
-kouyouSH or 紅葉sh is a work-in-progress highly opinionated shell, made as a successor to nerii-shell. It is built with [amane](https://github.com/MystiaFin/amane) in rust for [hyprland](https://hypr.land). The initial backed for some components were referenced from [kajitsu](https://github.com/Sachin-Bhat/kajitsu).
+kouyouSH or 紅葉sh is a highly opinionated shell, made as a successor to nerii-shell. It is built with [amane](https://github.com/MystiaFin/amane) in rust for [hyprland](https://hypr.land). The initial backed for some components were referenced from [suzuha](https://github.com/MystiaFin/suzuha).
 ## What is it not?
-kouyouSH is **not** a drop-in replacement for major shells like noctalia. For one, it only works with hyprland, and will always only work with hyprland, unless I switch to a different compositor. I am to make it slightly more customizable than nerii-shell was, but that will come after I make it work for me.
+kouyouSH is **not** a drop-in replacement for major shells like noctalia. For one, it only works with hyprland, and will always only work with hyprland, unless I switch to a different compositor. I am aiming to make it slightly more customizable than nerii-shell was, but that will come after I make it work for me.
+
+## Features
+- Top bar with widgets for common stuff like workspaces, media, clock, audio, etc
+- Fully* featured IPC
+- Matugen-powered themes
+- Wallpaper selector
+- Notification daemon
+- Control center useful stuff**
+- Launcher with calculator and other useful stuff**
+
+*fully enough **i think it's useful
+
+# Installation
+
+TBA
+
+# Thanks
+- [MystiaFin](https://github.com/MystiaFin) who made amane and the suzuha shell.
+- [liixini](https://github.com/liixini) who helped me integrate skwd-paper.

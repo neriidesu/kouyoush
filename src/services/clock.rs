@@ -1,7 +1,7 @@
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use amane::Service;
-use time::OffsetDateTime;
+use time::{OffsetDateTime, Weekday};
 
 // the offset is asked for again every 10 minutes, to follow daylight saving changes
 const OFFSET_REFRESH: u32 = 600;
@@ -69,13 +69,13 @@ impl Clock {
 
     pub fn format_jp_fulldate(&self) -> String {
         let day = match self.now.weekday() {
-            time::Weekday::Monday => "月曜日",
-            time::Weekday::Tuesday => "火曜日",
-            time::Weekday::Wednesday => "水曜日",
-            time::Weekday::Thursday => "木曜日",
-            time::Weekday::Friday => "金曜日",
-            time::Weekday::Saturday => "土曜日",
-            time::Weekday::Sunday => "日曜日",
+            Weekday::Monday => "月曜日",
+            Weekday::Tuesday => "火曜日",
+            Weekday::Wednesday => "水曜日",
+            Weekday::Thursday => "木曜日",
+            Weekday::Friday => "金曜日",
+            Weekday::Saturday => "土曜日",
+            Weekday::Sunday => "日曜日",
         };
 
         format!(
@@ -88,5 +88,18 @@ impl Clock {
             self.now.time().second(),
             self.timezone
         )
+    }
+
+    pub fn format_jp_short_weekday(weekday: Weekday) -> String {
+        let d = match weekday {
+            Weekday::Monday => "月",
+            Weekday::Tuesday => "火",
+            Weekday::Wednesday => "水",
+            Weekday::Thursday => "木",
+            Weekday::Friday => "金",
+            Weekday::Saturday => "土",
+            Weekday::Sunday => "日",
+        };
+        String::from(d)
     }
 }

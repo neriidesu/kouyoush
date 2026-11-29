@@ -18,6 +18,7 @@ use crate::{
     },
     settings::{self, open, state::Settings},
     theme::{self, Theme},
+    widgets::separator::separator,
 };
 
 // the text input's name, which keeps what was typed between redraws
@@ -179,20 +180,13 @@ fn content(
         .child(
             Column::new(children![
                 field,
-                separator(theme),
+                separator(false).fill(theme.primary),
                 list,
-                separator(theme),
+                separator(false).fill(theme.primary),
                 info
             ])
             .gap(GAP),
         )
-}
-
-fn separator(theme: &Theme) -> Rectangle {
-    Rectangle::new()
-        .width(Parent)
-        .height(1.0)
-        .fill(theme.primary)
 }
 
 // the rows that fit, with the selection highlight sliding behind them
