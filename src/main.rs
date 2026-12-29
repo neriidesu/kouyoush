@@ -22,5 +22,6 @@ fn main() {
         .ipc("media", overlay::control_center::media::ipc)
         .ipc("control", overlay::control_center::ipc)
         .ipc("reload", theme::reload)
+        .ipc("settings", settings::ipc)
         .run();
 }

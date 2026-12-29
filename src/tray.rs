@@ -41,11 +41,6 @@ impl Tray {
         &self.items
     }
 
-    // false when another tray, like waybar's or snixembed, already owns the watcher name
-    pub fn running(&self) -> bool {
-        self.running
-    }
-
     // x and y are where on the screen the click happened; programs use them
     // to place a window they open, and 0, 0 is fine when that does not matter
     pub fn activate(id: u32, x: i32, y: i32) {

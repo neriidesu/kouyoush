@@ -358,9 +358,9 @@ fn key_pressed(key: Key) {
 }
 
 // where a hover color fades to: 1 while the pointer is on the control
-pub fn fade_target(name: &str) -> f32 {
-    if hovered(name) { 1.0 } else { 0.0 }
-}
+// pub fn fade_target(name: &str) -> f32 {
+//     if hovered(name) { 1.0 } else { 0.0 }
+// }
 
 // what wasn't applied is thrown away
 fn close() {

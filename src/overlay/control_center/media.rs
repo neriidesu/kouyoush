@@ -329,7 +329,6 @@ impl Service for State {
 
     fn update(&mut self) -> bool {
         let media = Media::read();
-        let media_extended = MediaExtended::read();
         let theme = theme::current();
 
         let overlay = Overlay::read();
@@ -340,7 +339,7 @@ impl Service for State {
             _ => ("Nothing playing", "Open Spotify or another media player"),
         };
 
-        let album = media_extended.current_album();
+        let album = media.album();
         let new_line = if album != "" {
             format!("{}・{}", artist, album)
         } else {

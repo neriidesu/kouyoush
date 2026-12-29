@@ -24,7 +24,6 @@ impl fmt::Display for LoopState {
 
 #[derive(Default)]
 pub struct MediaExtended {
-    current_album: String,
     shuffle: bool,
     loop_state: LoopState,
 }
@@ -47,8 +46,6 @@ impl Service for MediaExtended {
         let player = player::shown(&media, &Overlay::read());
 
         if let Some(player) = player {
-            let album = Self::get_album(player);
-
             let o = amane::output(&format!("playerctl shuffle -p {}", Self::get_name(player)));
 
             let shuffle = if o.to_lowercase() == "on" {
@@ -65,12 +62,9 @@ impl Service for MediaExtended {
                 _ => LoopState::None,
             };
 
-            let changed = self.current_album != album
-                || self.shuffle != shuffle
-                || self.loop_state != loop_state;
+            let changed = self.shuffle != shuffle || self.loop_state != loop_state;
 
             self.loop_state = loop_state;
-            self.current_album = album;
             self.shuffle = shuffle;
 
             return changed;
@@ -81,10 +75,6 @@ impl Service for MediaExtended {
 }
 
 impl MediaExtended {
-    pub fn current_album(&self) -> &str {
-        &self.current_album
-    }
-
     pub fn shuffle(&self) -> bool {
         self.shuffle
     }
@@ -171,15 +161,6 @@ impl MediaExtended {
         let cmd = format!("playerctl position {} -p {}", pos, Self::get_name(player));
 
         amane::spawn(&cmd);
-    }
-
-    pub fn get_album(player: &MediaPlayer) -> String {
-        let cmd = format!(
-            "playerctl metadata xesam:album -p {}",
-            Self::get_name(player)
-        );
-
-        amane::output(&cmd)
     }
 
     // ipc target returns string

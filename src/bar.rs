@@ -61,7 +61,7 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
     LayerWindow::new()
         .width(Full)
         .height(height)
-        .anchor_vertical(Top)
+        .align_vertical(Top)
         .layer(amane::Layer::Top)
         .space(Zone::Reserve)
         .namespace("kouyouSH-bar")
