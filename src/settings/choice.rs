@@ -9,7 +9,7 @@ use crate::fonts;
 use crate::motion::quick;
 use crate::theme::{self, alpha};
 
-const WIDTH: f32 = 500.0;
+const WIDTH: f32 = 400.0;
 const RADIUS: f32 = 12.0;
 
 const MENU_GAP: f32 = 8.0;

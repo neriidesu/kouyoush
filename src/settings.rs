@@ -1,5 +1,6 @@
 mod button;
 mod choice;
+mod color_field;
 mod dialog;
 mod field;
 mod navigation;

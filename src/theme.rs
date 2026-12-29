@@ -1,6 +1,6 @@
 mod scheme;
 
-use std::{fs::File, io::Read, num::ParseIntError};
+use std::{collections::HashMap, fs::File, io::Read};
 
 use anyhow::Error;
 use serde::{Deserialize, Serialize};
@@ -9,9 +9,14 @@ use amane::{Color, Service};
 
 use scheme::{KOUYOU, Scheme};
 
-use crate::paths::config_dir;
+use crate::{
+    paths::config_dir,
+    services::wallpaper,
+    settings::state::{Page, Settings},
+    theme::scheme::{CATPPUCCIN_MOCHA, EVERFOREST},
+};
 
-#[derive(Clone)]
+#[derive(Clone, PartialEq, Debug)]
 pub struct Theme {
     pub background: Color,
     pub surface: Color,                   // md3 surface container
@@ -45,11 +50,25 @@ pub struct Theme {
 
 pub struct ThemeService {
     pub cached_theme: Option<Theme>,
+    pub cached_color: Option<Color>,
+    pub cached_mode: Option<u8>, //0 is fixed, 1 is wallpaper and 2 is color
+    pub color_schemes: HashMap<String, Scheme>,
 }
 
 impl Service for ThemeService {
     fn new() -> Self {
-        Self { cached_theme: None }
+        let mut color_schemes = HashMap::new();
+
+        color_schemes.insert(String::from("kouyou"), KOUYOU);
+        color_schemes.insert(String::from("everforest"), EVERFOREST);
+        color_schemes.insert(String::from("catppuccin-mocha"), CATPPUCCIN_MOCHA);
+
+        Self {
+            cached_theme: None,
+            cached_color: None,
+            cached_mode: None,
+            color_schemes,
+        }
     }
 }
 
@@ -63,13 +82,75 @@ pub fn alpha(color: &Color, alpha: f32) -> Color {
 }
 
 pub fn current() -> Theme {
-    if let Some(theme) = &ThemeService::read().cached_theme {
-        return theme.clone();
-    }
+    let settings = Settings::read();
+    let mut service = ThemeService::write();
 
-    match read_colors() {
-        Ok(t) => t,
-        Err(_) => fixed(&KOUYOU),
+    let desired_scheme = settings.get(&Page::Colors, "color_scheme");
+
+    let selected_color = settings.get(&Page::Colors, "from_color");
+
+    // check if selected color is valid
+    let is_valid_color = match decode_hex(selected_color) {
+        Ok(_) => true,
+        Err(_) => false,
+    };
+
+    if desired_scheme == "auto" {
+        let mode = if settings.get(&Page::Colors, "auto_type") == "wallpaper" {
+            1
+        } else {
+            2
+        };
+
+        if let Some(cached_mode) = service.cached_mode {
+            if mode == cached_mode {
+                if mode == 2 {
+                    if let Some(cached_color) = service.cached_color {
+                        if is_valid_color {
+                            if cached_color == from_hex(selected_color.to_string()) {
+                                let Some(theme) = &service.cached_theme else {
+                                    return fixed(&KOUYOU);
+                                };
+                                return theme.clone();
+                            }
+                        }
+                    }
+                } else {
+                    let Some(theme) = &service.cached_theme else {
+                        return fixed(&KOUYOU);
+                    };
+                    return theme.clone();
+                }
+            }
+        }
+
+        if mode == 1 {
+            wallpaper::run_matugen();
+        } else if mode == 2 {
+            if is_valid_color {
+                amane::spawn(&format!("matugen color hex '#{selected_color}'"));
+            }
+        }
+
+        service.cached_mode = Some(mode);
+        service.cached_color = Some(from_hex(selected_color.to_string()));
+
+        match read_colors() {
+            Ok(t) => t,
+            Err(_) => fixed(&KOUYOU),
+        }
+    } else {
+        let t = fixed(
+            &service
+                .color_schemes
+                .get(&desired_scheme.to_string())
+                .unwrap_or(&KOUYOU),
+        );
+
+        service.cached_theme = Some(t.clone());
+        service.cached_mode = Some(0);
+
+        t
     }
 }
 
@@ -146,10 +227,14 @@ fn from_hex(hex: String) -> Color {
     Color::rgb(rgb[0], rgb[1], rgb[2])
 }
 
-fn decode_hex(s: &str) -> Result<Vec<u8>, ParseIntError> {
+pub fn decode_hex(s: &str) -> Result<Vec<u8>, String> {
+    if s.len() != 6 {
+        return Err("Color hex must have 6 characters".into());
+    }
+
     (0..s.len())
         .step_by(2)
-        .map(|i| u8::from_str_radix(&s[i..i + 2], 16))
+        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|e| e.to_string()))
         .collect()
 }
 

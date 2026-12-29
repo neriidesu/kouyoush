@@ -4,7 +4,11 @@ use std::{collections::HashMap, fs, path::PathBuf};
 use amane::Service;
 use serde::{Deserialize, Serialize};
 
-use crate::{paths, services::compositor};
+use crate::{
+    paths::{self, home_dir},
+    services::compositor,
+    theme,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
 pub enum Page {
@@ -211,7 +215,7 @@ impl Category {
     pub fn get(&self, key: &str) -> &str {
         self.values
             .get(key)
-            .expect("failed to find setting: unknown key")
+            .expect(&format!("failed to find setting: unknown key {key}"))
     }
 
     pub fn flag(&self, key: &str) -> bool {
@@ -243,9 +247,17 @@ fn defaults() -> Vec<Category> {
         values: audio,
     });
 
+    let mut colors = HashMap::new();
+
+    colors.insert(String::from("color_scheme"), String::from("auto"));
+
+    colors.insert(String::from("auto_type"), String::from("wallpaper"));
+
+    colors.insert(String::from("from_color"), String::from("000000"));
+
     v.push(Category {
         page: Page::Colors,
-        values: HashMap::new(),
+        values: colors,
     });
 
     let mut launcher = HashMap::new();
@@ -267,7 +279,6 @@ fn defaults() -> Vec<Category> {
         String::from("Pictures/Wallpapers"),
     );
     wallpaper.insert(String::from("animated_subpath"), String::from("we"));
-    wallpaper.insert(String::from("follow_wallpaper"), String::from("true"));
 
     v.push(Category {
         page: Page::Wallpaper,

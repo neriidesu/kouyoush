@@ -29,3 +29,4 @@ pub fn build(page: &mut Page) {
         "What browser to use for commands such as >neko",
     );
 }
+// TODO: Add "open on current monitor" option

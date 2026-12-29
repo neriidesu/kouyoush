@@ -102,10 +102,19 @@ fn apply_wallpaper() {
                 "magick {preview} /usr/share/sddm/themes/nerii-shell/Assets/wallpaper.png"
             ));
 
-            if settings.flag(&Page::Wallpaper, "follow_wallpaper") {
+            if settings.get(&Page::Colors, "color_scheme") == "auto"
+                && settings.get(&Page::Colors, "auto_type") == "wallpaper"
+            {
                 amane::spawn(&format!("matugen image {preview} --source-color-index 0"));
             }
         }
+    }
+}
+
+pub fn run_matugen() {
+    let entry = &Wallpaper::read().chosen;
+    if let Some(preview) = entry.path.to_str() {
+        amane::spawn(&format!("matugen image {preview} --source-color-index 0"));
     }
 }
 
