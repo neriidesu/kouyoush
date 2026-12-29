@@ -265,6 +265,7 @@ fn defaults() -> Vec<Category> {
         String::from("monitor"),
         compositor::Compositor::read().monitors[0].clone(),
     );
+    launcher.insert(String::from("current_monitor"), String::from("true"));
     launcher.insert(String::from("browser"), String::from("xdg-open"));
 
     v.push(Category {

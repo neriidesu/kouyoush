@@ -2,7 +2,7 @@ use amane::Service;
 
 use crate::{
     services::compositor::Compositor,
-    settings::{choice, field},
+    settings::{choice, field, switch},
 };
 
 use super::super::page::Page;
@@ -22,6 +22,15 @@ pub fn build(page: &mut Page) {
         monitors,
     );
 
+    switch::add(
+        page,
+        "current_monitor",
+        "Use Current Monitor",
+        "Uses the current monitor instead of the one chosen above",
+    );
+
+    page.end_group();
+
     field::add(
         page,
         "browser",
@@ -29,4 +38,3 @@ pub fn build(page: &mut Page) {
         "What browser to use for commands such as >neko",
     );
 }
-// TODO: Add "open on current monitor" option

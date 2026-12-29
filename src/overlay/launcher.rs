@@ -16,6 +16,7 @@ use crate::{
         Overlay, PanelContainer, PanelView, Region,
         launcher::results::{Entry, Kind},
     },
+    services::compositor::Compositor,
     settings::{self, open, state::Settings},
     theme::{self, Theme},
     widgets::separator::separator,
@@ -373,12 +374,26 @@ pub fn ipc(arguments: &[String]) -> String {
 
 fn show(overlay: &mut Overlay) {
     let settings = Settings::read();
-    let monitor = settings.get(&settings::state::Page::Launcher, "monitor");
+    let compositor = Compositor::read();
+
+    let monitor = if settings.flag(&settings::state::Page::Launcher, "current_monitor") {
+        if let Some(focused) = &compositor.focused_monitor {
+            &focused
+        } else {
+            &settings
+                .get(&settings::state::Page::Launcher, "monitor")
+                .to_string()
+        }
+    } else {
+        &settings
+            .get(&settings::state::Page::Launcher, "monitor")
+            .to_string()
+    };
 
     overlay.control_center.hide();
     overlay.wallpaper_picker.hide();
     overlay.tray.hide();
-    overlay.launcher.show(&monitor.to_string());
+    overlay.launcher.show(monitor);
     reset_list(overlay);
 }
 

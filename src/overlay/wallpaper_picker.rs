@@ -9,8 +9,11 @@ use crate::{
         Overlay, PanelContainer, PanelView, Region,
         wallpaper_picker::{card::Place, state::Picker},
     },
-    services::wallpaper::{Wallpaper, choose},
-    settings::state::Settings,
+    services::{
+        compositor::Compositor,
+        wallpaper::{Wallpaper, choose},
+    },
+    settings::{self, state::Settings},
     theme::Theme,
 };
 
@@ -177,7 +180,21 @@ pub fn key_pressed(key: Key) {
 
 fn show(overlay: &mut Overlay) {
     let settings = Settings::read();
-    let monitor = settings.get(&crate::settings::state::Page::Launcher, "monitor");
+    let compositor = Compositor::read();
+
+    let monitor = if settings.flag(&settings::state::Page::Launcher, "current_monitor") {
+        if let Some(focused) = &compositor.focused_monitor {
+            &focused
+        } else {
+            &settings
+                .get(&settings::state::Page::Launcher, "monitor")
+                .to_string()
+        }
+    } else {
+        &settings
+            .get(&settings::state::Page::Launcher, "monitor")
+            .to_string()
+    };
 
     overlay.control_center.hide();
     overlay.launcher.hide();
