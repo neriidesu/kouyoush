@@ -1,6 +1,5 @@
 mod about;
 mod audio;
-mod colors;
 mod launcher;
 mod wallpaper;
 mod weather;
@@ -12,7 +11,6 @@ use super::page::Page;
 pub fn build(shown: Shown, page: &mut Page) {
     match shown {
         Shown::Audio => audio::build(page),
-        Shown::Colors => colors::build(page),
         Shown::Launcher => launcher::build(page),
         Shown::Wallpaper => wallpaper::build(page),
         Shown::Weather => weather::build(page),

@@ -3,6 +3,8 @@ use evalexpr::eval;
 use regex::Regex;
 use serde_json::Value;
 
+use crate::settings::state::{Page, Settings};
+
 const COMMAND_PREFIX: &str = ">";
 
 pub enum Kind {
@@ -54,8 +56,7 @@ pub fn find(query: &str) -> Vec<Entry> {
 fn apps(search: &str) -> Vec<Entry> {
     let apps = Apps::read();
 
-    // let described = Settings::read().flag("launcher_descriptions");
-    let described = true;
+    let described = Settings::read().flag(&Page::Launcher, "launcher_descriptions");
 
     let mut found = Vec::new();
 

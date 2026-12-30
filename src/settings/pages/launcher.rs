@@ -37,4 +37,10 @@ pub fn build(page: &mut Page) {
         "Browser command",
         "What browser to use for commands such as >neko",
     );
+    switch::add(
+        page,
+        "launcher_descriptions",
+        "Launcher Descriptions",
+        "Whether to show descriptions in the launcher or not",
+    );
 }

@@ -1,6 +1,5 @@
 mod button;
 mod choice;
-mod color_field;
 mod dialog;
 mod field;
 mod navigation;
@@ -75,14 +74,8 @@ const SETTINGS_ICON: &str = "󰒓";
 const CLOSE_ICON: &str = "󰅖";
 
 // every page in the list's order, with its icon, label and the line under its title
-const PAGES: [(Page, &str, &str, &str); 6] = [
+const PAGES: [(Page, &str, &str, &str); 5] = [
     (Page::Audio, "", "Audio", "Control audio settings"),
-    (
-        Page::Colors,
-        "󰏘",
-        "Colors",
-        "Control palette selection and how dynamic wallpaper colors are generated.",
-    ),
     (Page::Launcher, "󰍉", "Launcher", "Modify launcher settings"),
     (
         Page::Wallpaper,

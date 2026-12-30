@@ -1,5 +1,5 @@
+use super::super::field;
 use super::super::page::Page;
-use super::super::{field, switch};
 
 pub fn build(page: &mut Page) {
     field::add(

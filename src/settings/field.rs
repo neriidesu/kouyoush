@@ -71,7 +71,6 @@ pub fn fill() {
             "launcher" => super::state::Page::Launcher,
             "wallpaper" => super::state::Page::Wallpaper,
             "weather" => super::state::Page::Weather,
-            "colors" => super::state::Page::Colors,
             _ => super::state::Page::About,
         };
 

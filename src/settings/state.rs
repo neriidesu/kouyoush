@@ -5,15 +5,13 @@ use amane::Service;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    paths::{self, home_dir},
+    paths::{self},
     services::compositor,
-    theme,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Deserialize, Serialize)]
 pub enum Page {
     Audio,
-    Colors,
     Launcher,
     Wallpaper,
     Weather,
@@ -247,19 +245,6 @@ fn defaults() -> Vec<Category> {
         values: audio,
     });
 
-    let mut colors = HashMap::new();
-
-    colors.insert(String::from("color_scheme"), String::from("auto"));
-
-    colors.insert(String::from("auto_type"), String::from("wallpaper"));
-
-    colors.insert(String::from("from_color"), String::from("000000"));
-
-    v.push(Category {
-        page: Page::Colors,
-        values: colors,
-    });
-
     let mut launcher = HashMap::new();
     launcher.insert(
         String::from("monitor"),
@@ -267,6 +252,7 @@ fn defaults() -> Vec<Category> {
     );
     launcher.insert(String::from("current_monitor"), String::from("true"));
     launcher.insert(String::from("browser"), String::from("xdg-open"));
+    launcher.insert(String::from("launcher_descriptions"), String::from("true"));
 
     v.push(Category {
         page: Page::Launcher,

@@ -5,11 +5,7 @@ use std::{
 
 use amane::Service;
 
-use crate::{
-    paths,
-    services::compositor::Compositor,
-    settings::state::{Page, Settings},
-};
+use crate::{paths, services::compositor::Compositor};
 
 // the wallpaper picker writes the chosen file here, joined to shell state dir
 const SELECTION: &str = "wallpaper";
@@ -78,7 +74,6 @@ fn start_wallpaper(entry: &Entry) {
 
 fn apply_wallpaper() {
     let entry = &Wallpaper::read().chosen;
-    let settings = Settings::read();
 
     if let Some(preview) = entry.path.to_str() {
         let path = if entry.kind == Kind::Static {
@@ -102,19 +97,8 @@ fn apply_wallpaper() {
                 "magick {preview} /usr/share/sddm/themes/nerii-shell/Assets/wallpaper.png"
             ));
 
-            if settings.get(&Page::Colors, "color_scheme") == "auto"
-                && settings.get(&Page::Colors, "auto_type") == "wallpaper"
-            {
-                amane::spawn(&format!("matugen image {preview} --source-color-index 0"));
-            }
+            amane::spawn(&format!("matugen image {preview} --source-color-index 0"));
         }
-    }
-}
-
-pub fn run_matugen() {
-    let entry = &Wallpaper::read().chosen;
-    if let Some(preview) = entry.path.to_str() {
-        amane::spawn(&format!("matugen image {preview} --source-color-index 0"));
     }
 }
 
