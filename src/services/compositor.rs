@@ -1,85 +1,117 @@
 use std::path::PathBuf;
 
 use amane::Service;
+use serde::Deserialize;
+use serde_json::Value;
 
 pub struct Compositor {
     // used for layer space
     pub focused_monitor: Option<String>,
     pub has_fullscreen: Vec<String>,
     pub monitors: Vec<String>,
+    pub active_window: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct Output {
+    name: String,
+    focused: bool,
+}
+
+fn outputs_to_string_vec(outputs: &Vec<Output>) -> Vec<String> {
+    let mut out = Vec::new();
+
+    for mon in outputs {
+        out.push(mon.name.clone());
+    }
+
+    out
+}
+
+fn get_focused_output(outputs: &Vec<Output>) -> Option<String> {
+    for mon in outputs {
+        if mon.focused {
+            return Some(mon.name.clone());
+        }
+    }
+
+    None
+}
+
+#[derive(Deserialize)]
+
+struct Window {
+    fullscreen: bool,
+    active: bool,
+    title: String,
+    output: String,
+}
+fn has_fullscreen(output: &String, windows: &Vec<Window>) -> bool {
+    for window in windows {
+        if window.output == *output && window.fullscreen {
+            return true;
+        }
+    }
+    false
+}
+fn active_window(windows: &Vec<Window>) -> Option<String> {
+    for window in windows {
+        if window.active {
+            return Some(window.title.clone());
+        }
+    }
+
+    None
 }
 
 impl Service for Compositor {
     fn new() -> Self {
-        let monitors = amane::output("hyprctl monitors | grep Monitor");
+        let outputs = amane::output("umbriel outputs --json");
 
-        let monitors: Vec<&str> = monitors.split('\n').collect();
+        let outputs: Vec<Output> = serde_json::from_str(&outputs).unwrap();
 
-        let monitors: Vec<String> = monitors
-            .iter()
-            .map(|line| line.split_whitespace().nth(1).unwrap_or("").to_string())
-            .collect();
-        dbg!(&monitors);
+        let monitors = outputs_to_string_vec(&outputs);
+        let focused_monitor = get_focused_output(&outputs);
 
         Self {
-            focused_monitor: None,
+            focused_monitor,
             has_fullscreen: Vec::new(),
             monitors,
+            active_window: None,
         }
     }
 
     fn listen() {
-        let lines = amane::lines(
-            "socat -U - UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock",
-        );
+        let lines = amane::lines("umbriel subscribe outputs,windows");
 
         for line in lines {
-            let mut overlay = Self::write();
+            let mut compositor = Self::write();
 
-            if line.starts_with("focusedmon>>") {
-                let o = line.replace("focusedmon>>", "");
-                let o: Vec<&str> = o.split(',').collect();
-                let o = o.first();
-                if let Some(o) = o {
-                    overlay.focused_monitor = Some(o.to_string());
-                }
-            } else if line.starts_with("fullscreen>>") {
-                let o: u8 = line.replace("fullscreen>>", "").parse().unwrap_or(0);
+            let data: Value = serde_json::from_str(&line).unwrap();
 
-                let focus = overlay.focused_monitor.clone();
+            if data["event"] == "outputs" {
+                let outputs: Vec<Output> = serde_json::from_value(data["data"].clone()).unwrap();
 
-                if let Some(focus) = focus {
-                    if o == 0 {
-                        overlay.has_fullscreen.retain(|screen| *screen != focus);
+                let monitors = outputs_to_string_vec(&outputs);
+                let focused_monitor = get_focused_output(&outputs);
+
+                compositor.monitors = monitors;
+                compositor.focused_monitor = focused_monitor;
+            } else if data["event"] == "windows" {
+                let windows: Vec<Window> = serde_json::from_value(data["data"].clone()).unwrap();
+
+                let mut fullscreen = Vec::new();
+
+                for monitor in &compositor.monitors {
+                    if has_fullscreen(&monitor, &windows) {
+                        fullscreen.push(monitor.clone());
                     }
-                    if o == 1 {
-                        overlay.has_fullscreen.push(focus.to_string());
-                    }
                 }
+
+                compositor.active_window = active_window(&windows);
+                compositor.has_fullscreen = fullscreen;
             }
         }
-    }
-
-    fn interval() -> std::time::Duration {
-        std::time::Duration::from_secs(30)
-    }
-
-    fn update(&mut self) -> bool {
-        let monitors = amane::output("hyprctl monitors | grep Monitor");
-
-        let monitors: Vec<&str> = monitors.split('\n').collect();
-
-        let monitors: Vec<String> = monitors
-            .iter()
-            .map(|line| line.split_whitespace().nth(1).unwrap_or("").to_string())
-            .collect();
-
-        let changed = self.monitors != monitors;
-
-        dbg!(&monitors);
-        self.monitors = monitors;
-
-        changed
     }
 }
 
