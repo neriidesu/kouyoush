@@ -8,9 +8,6 @@
 
 </div>
 
-> [!NOTE]
-> this shell does not work with the base version of amane as of november 2026, due to using features not implemented on the main branch. Notably, it uses AstroJr0's tray implementation as well as external crates.
-
 ---
 
 ## What is it?
@@ -36,3 +33,4 @@ TBA
 # Thanks
 - [MystiaFin](https://github.com/MystiaFin) who made amane and the suzuha shell.
 - [liixini](https://github.com/liixini) who helped me integrate skwd-paper.
+- [The Noctalia Team](https://noctalia.dev/) for their lovely compositor, Umbriel.
