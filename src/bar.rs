@@ -14,6 +14,7 @@ use amane::{
 };
 
 use crate::bar::state::Bar;
+use crate::lockscreen::Curtain;
 use crate::{services::clock::Clock, theme::Theme};
 
 use crate::{fonts, theme};
@@ -54,9 +55,15 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .fill(theme.background)
         .clip();
 
-    let bar = Stack::new(children![background, content])
+    let bar = Rectangle::new()
         .width(Parent)
-        .height(height);
+        .height(height)
+        .child(
+            Stack::new(children![background, content])
+                .width(Parent)
+                .height(Parent),
+        )
+        .opacity(Curtain::read().items.value());
 
     LayerWindow::new()
         .width(Full)

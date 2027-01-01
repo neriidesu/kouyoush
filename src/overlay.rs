@@ -14,8 +14,8 @@ use amane::{
 
 use crate::{
     bar,
-    services::compositor::Compositor,
-    services::wallpaper::Wallpaper,
+    lockscreen::Curtain,
+    services::{compositor::Compositor, wallpaper::Wallpaper},
     theme::{self, Theme},
 };
 
@@ -117,7 +117,13 @@ pub fn view(monitor: &Monitor) -> LayerWindow {
         .keyboard(keyboard)
         .on_key(key_pressed)
         .input_region(areas)
-        .child(stack_containers(&theme, panel_containers))
+        .child(
+            Rectangle::new()
+                .width(Parent)
+                .height(Parent)
+                .opacity(Curtain::read().items.value())
+                .child(stack_containers(&theme, panel_containers)),
+        )
 }
 
 // only one panel is out at a time, so only one of these acts on the key

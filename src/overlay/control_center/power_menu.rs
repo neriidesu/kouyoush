@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use amane::{
-    Align::Center, Button, Color, Column, Cursor::Pointer, Justify::SpaceEvenly, Rectangle,
+    Align::Center, Button, Color, Column, Cursor::Pointer, Justify::SpaceEvenly, Lock, Rectangle,
     Service, Size::Parent, Text, children,
 };
 
@@ -81,10 +81,10 @@ fn button<T: Fn(Button) + 'static>(
 fn on_lock(_: Button) {
     let mut overlay = Overlay::write();
     overlay.control_center.hide();
-    amane::spawn("hyprlock");
+    amane::spawn("loginctl lock-session");
 }
 fn on_logout(_: Button) {
-    amane::spawn("hyprctl dispatch 'hl.dsp.exit()'");
+    amane::spawn("umbriel msg session-quit skip-confirmation");
 }
 fn on_sleep(_: Button) {
     amane::spawn("systemctl sleep");

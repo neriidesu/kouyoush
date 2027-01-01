@@ -90,6 +90,15 @@ impl Clock {
         )
     }
 
+    pub fn format_jp_date(&self) -> String {
+        format!(
+            "{}年 {}月 {}日",
+            self.now.year(),
+            self.now.month() as u8,
+            self.now.day(),
+        )
+    }
+
     pub fn format_jp_short_weekday(weekday: Weekday) -> String {
         let d = match weekday {
             Weekday::Monday => "月",

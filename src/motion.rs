@@ -1,3 +1,5 @@
+use amane::Animation;
+
 pub mod quick;
 
 pub const FAST_EFFECTS: u64 = 100;
