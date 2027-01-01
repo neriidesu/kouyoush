@@ -23,5 +23,19 @@ fn main() {
         .ipc("control", overlay::control_center::ipc)
         .ipc("reload", theme::reload)
         .ipc("settings", settings::ipc)
+        .ipc("help", ipc)
         .run();
+}
+
+fn ipc(_arguments: &[String]) -> String {
+    String::from(
+        "紅葉sh:
+        launcher <show|hide> (toggle if none)
+        wallpaper <show|hide> (toggle if none)
+        media (help if none)
+        control (help if none)
+        reload (reloads theme)
+        settings (opens settings)
+    ",
+    )
 }

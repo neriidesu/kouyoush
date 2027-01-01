@@ -157,6 +157,7 @@ pub fn ipc(arguments: &[String]) -> String {
         "volume" => match second {
             "increase" => volume(true),
             "decrease" => volume(false),
+            "mute" => mute(),
             _ => help(),
         },
         "sink" => match second {
@@ -182,7 +183,7 @@ pub fn ipc(arguments: &[String]) -> String {
 fn help() -> String {
     String::from(
         "紅葉sh -> control:
-        volume <increase|decrease>
+        volume <increase|decrease|mute>
         sink <speaker|headphones>
     ",
     )
@@ -198,6 +199,12 @@ fn volume(increase: bool) -> String {
     Audio::set_volume(changed as u8);
 
     format!("ok: new volume is {}", changed)
+}
+
+fn mute() -> String {
+    let muted = Audio::read().muted();
+    Audio::toggle_mute();
+    format!("ok: mute is now {}", !muted)
 }
 
 // remembers which control the pointer is on, for hover colors
