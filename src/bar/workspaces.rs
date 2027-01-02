@@ -12,7 +12,6 @@ use crate::{
 
 const SLOT: f32 = 14.0;
 const SLOT_GAP: f32 = 2.0;
-const MAX_WORKSPACES: u32 = 10;
 
 pub fn view(monitor: &Monitor, theme: &Theme) -> Row {
     let workspaces = Workspaces::read();
@@ -53,7 +52,7 @@ fn slot(workspace: &Workspace, theme: &Theme) -> Rectangle {
     let anim = SlotAnimation::read();
     let id = workspace.id();
 
-    let color = anim.colors[&workspace.index()].value();
+    let color = anim.colors[&workspace.id()].value();
 
     let mark = Rectangle::new()
         .width(Parent)
@@ -94,7 +93,7 @@ fn slot(workspace: &Workspace, theme: &Theme) -> Rectangle {
 }
 
 struct SlotAnimation {
-    colors: HashMap<u32, Animation<Color>>,
+    colors: HashMap<i64, Animation<Color>>,
 }
 
 impl Service for SlotAnimation {
@@ -103,8 +102,8 @@ impl Service for SlotAnimation {
 
         let mut c = HashMap::new();
 
-        for u in 1..=MAX_WORKSPACES + 1 {
-            c.insert(u, Animation::new(theme.secondary_text));
+        for workspace in Workspaces::read().list() {
+            c.insert(workspace.id(), Animation::new(theme.secondary_text));
         }
 
         Self { colors: c }
@@ -117,20 +116,26 @@ impl Service for SlotAnimation {
         let mut anims = Self::write();
 
         for workspace in workspaces.list() {
+            if !anims.colors.contains_key(&workspace.id()) {
+                anims
+                    .colors
+                    .insert(workspace.id(), Animation::new(theme.secondary_text));
+            }
+
             if workspace.urgent() {
-                if let Some(val) = anims.colors.get_mut(&workspace.index()) {
+                if let Some(val) = anims.colors.get_mut(&workspace.id()) {
                     val.to(theme.status_err);
                 };
             } else if workspace.focused() {
-                if let Some(val) = anims.colors.get_mut(&workspace.index()) {
+                if let Some(val) = anims.colors.get_mut(&workspace.id()) {
                     val.to(theme.primary);
                 };
             } else if workspace.active() {
-                if let Some(val) = anims.colors.get_mut(&workspace.index()) {
+                if let Some(val) = anims.colors.get_mut(&workspace.id()) {
                     val.to(theme.text);
                 };
             } else {
-                if let Some(val) = anims.colors.get_mut(&workspace.index()) {
+                if let Some(val) = anims.colors.get_mut(&workspace.id()) {
                     val.to(theme.secondary_text);
                 };
             }

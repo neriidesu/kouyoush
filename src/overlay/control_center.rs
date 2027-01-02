@@ -169,7 +169,10 @@ pub fn ipc(arguments: &[String]) -> String {
                 AudioSwitcher::to(audio::SINKTYPE::Headphones);
                 String::new()
             }
-            _ => help(),
+            _ => {
+                AudioSwitcher::toggle();
+                String::new()
+            }
         },
         _ => help(),
     };
@@ -184,7 +187,7 @@ fn help() -> String {
     String::from(
         "紅葉sh -> control:
         volume <increase|decrease|mute>
-        sink <speaker|headphones>
+        sink <speaker|headphones> (toggle if none)
     ",
     )
 }
