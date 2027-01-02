@@ -52,7 +52,10 @@ fn slot(workspace: &Workspace, theme: &Theme) -> Rectangle {
     let anim = SlotAnimation::read();
     let id = workspace.id();
 
-    let color = anim.colors[&workspace.id()].value();
+    let color = match anim.colors.get(&id) {
+        Some(a) => a.value(),
+        None => Color::TRANSPARENT,
+    };
 
     let mark = Rectangle::new()
         .width(Parent)
